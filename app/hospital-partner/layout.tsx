@@ -13,7 +13,7 @@ const sidebarItems = [
   { name: 'Settings', href: '/hospital-partner/setting', icon: Settings },
 ];
 
-export default function DashboardLayout({
+export default function HospitalLayout({
   children,
 }: {
   children: React.ReactNode;

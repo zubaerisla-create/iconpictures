@@ -11,7 +11,7 @@ const sidebarItems = [
   { name: 'Settings', href: '/pharmacy-partner/setting', icon: Settings },
 ];
 
-export default function DashboardLayout({
+export default function PharmacyLayout({
   children,
 }: {
   children: React.ReactNode;

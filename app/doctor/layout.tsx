@@ -15,7 +15,7 @@ const sidebarItems = [
   { name: 'Settings', href: '/doctor/setting', icon: Settings },
 ];
 
-export default function DashboardLayout({
+export default function DoctorLayout({
   children,
 }: {
   children: React.ReactNode;
