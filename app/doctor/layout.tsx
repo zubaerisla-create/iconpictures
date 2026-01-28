@@ -94,7 +94,7 @@ export default function DashboardLayout({
           >
             <Menu size={28} />
           </button>
-          <h1 className="text-2xl font-semibold text-black">Dashboard</h1>
+          <h1 className="text-2xl font-semibold text-black"> Doctor </h1>
           <div className="flex items-center space-x-4">
             <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-black font-bold">
               U

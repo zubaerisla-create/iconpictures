@@ -7,12 +7,8 @@ import { Menu, X, Home, Calendar, Users, FileText, CalendarCheck, Pill, Settings
 import Image from 'next/image';
 
 const sidebarItems = [
-  { name: 'Home', href: '/doctor', icon: Home },
-  { name: 'Appointment', href: '/doctor/appointment', icon: Calendar },
-  { name: 'Patient', href: '/doctor/patient', icon: Users },
-  { name: 'Book Availability', href: '/doctor/book-availability', icon: CalendarCheck },
-  { name: 'Prescription', href: '/doctor/prescription', icon: Pill },
-  { name: 'Settings', href: '/doctor/setting', icon: Settings },
+  { name: 'Home', href: '/pharmacy-partner', icon: Home },
+  { name: 'Settings', href: '/pharmacy-partner/setting', icon: Settings },
 ];
 
 export default function DashboardLayout({
@@ -94,7 +90,7 @@ export default function DashboardLayout({
           >
             <Menu size={28} />
           </button>
-          <h1 className="text-2xl font-semibold text-black">Dashboard</h1>
+          <h1 className="text-2xl font-semibold text-black"> Pharmacy Partner </h1>
           <div className="flex items-center space-x-4">
             <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-black font-bold">
               U
