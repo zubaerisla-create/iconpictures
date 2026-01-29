@@ -116,7 +116,7 @@ export default function page() {
           </Link>
           
           <h1 className="text-2xl font-bold text-gray-900">
-            Request Prescription
+            Order History
           </h1>
         </div>
 
