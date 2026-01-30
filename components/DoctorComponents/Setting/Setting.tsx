@@ -8,38 +8,39 @@ import {
   Bell,
   Shield,
   CreditCard,
-  Globe
+  Globe,
+  ShieldCheck
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AccountSettingsPage() {
   const accountSections = [
+  {
+  title: "Profile Information",
+  items: [
     {
-      title: "Profile Information",
-      items: [
-        {
-          icon: <User size={20} />,
-          title: "Edit Profile",
-          description: "Update your personal details and contact information",
-          href: "/doctor/custom-feature/edit-profile",
-          iconColor: "bg-blue-100 text-blue-600"
-        },
-        {
-          icon: <Mail size={20} />,
-          title: "Email Preferences",
-          description: "Manage how and when we email you",
-          href: "/doctor/custom-feature/email",
-          iconColor: "bg-purple-100 text-purple-600"
-        },
-        {
-          icon: <Bell size={20} />,
-          title: "Notifications",
-          description: "Configure your notification settings",
-          href: "/doctor/custom-feature/notifications",
-          iconColor: "bg-orange-100 text-orange-600"
-        },
-      ]
+      icon: <User size={20} />, // 👤 Profile
+      title: "Edit Profile",
+      description: "Update your personal details and contact information",
+      href: "/doctor/custom-feature/edit-profile",
+      iconColor: "bg-blue-100 text-blue-600"
     },
+    {
+      icon: <ShieldCheck size={20} />, // 🔐 Security
+      title: "Security",
+      description: "Manage how and when we email you",
+      href: "/doctor/custom-feature/security",
+      iconColor: "bg-purple-100 text-purple-600"
+    },
+    {
+      icon: <FileText size={20} />, // 📝 Patient Drafts
+      title: "Patient Drafts",
+      description: "Configure your notification settings",
+      href: "/doctor/custom-feature/patient-drafts",
+      iconColor: "bg-orange-100 text-orange-600"
+    },
+  ]
+}
 
   ];
 

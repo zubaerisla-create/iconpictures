@@ -1,10 +1,11 @@
-import Setting from '@/components/HospitalComponents/Setting/Setting'
+
+import AccountSettingsPage from '@/components/HospitalComponents/Setting/Setting'
 import React from 'react'
 
 const page = () => {
   return (
     <div>
-        <Setting/>
+        <AccountSettingsPage/>
     </div>
   )
 }

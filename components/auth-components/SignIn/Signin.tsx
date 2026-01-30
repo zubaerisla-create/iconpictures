@@ -96,7 +96,7 @@ export default function LoginPage() {
                                     key={role.value}
                                     
                                     onClick={() => {
-                                        router.push(`/${selectedRole}`)
+                                        router.push(`/${role.value}`);
                                     }}
                                     className={`
                                         flex-1 flex flex-row w-fit items-center  py-0 px-2 rounded-full cursor-pointer  transition-all duration-200

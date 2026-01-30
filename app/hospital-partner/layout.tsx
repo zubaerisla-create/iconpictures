@@ -13,7 +13,7 @@ const sidebarItems = [
   { name: 'Settings', href: '/hospital-partner/setting', icon: Settings },
 ];
 
-export default function DashboardLayout({
+export default function HospitalLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -84,22 +84,7 @@ export default function DashboardLayout({
 
       {/* Main content area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <header className="bg-white shadow-sm h-16 flex items-center justify-between px-6 border-b border-gray-200">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden text-gray-700 hover:text-black"
-          >
-            <Menu size={28} />
-          </button>
-          <h1 className="text-2xl font-semibold text-black"> Hospital Partner </h1>
-          <div className="flex items-center space-x-4">
-            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-black font-bold">
-              U
-            </div>
-          </div>
-        </header>
-
+        
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-6 bg-white text-black">
           {children}
