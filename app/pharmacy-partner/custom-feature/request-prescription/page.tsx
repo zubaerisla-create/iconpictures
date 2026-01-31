@@ -100,7 +100,7 @@ export default function page() {
               className="flex-1 min-w-[340px] max-w-[400px] rounded-2xl border border-orange-200 bg-white shadow-sm overflow-hidden"
             >
               {/* Header */}
-              <div className="bg-gradient-to-r from-orange-50 to-orange-100 px-5 py-4 border-b border-orange-200">
+              <div className=" px-5 py-4 border-b border-orange-200">
                 <div className="flex items-center gap-3">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-sm">
                     <Image
@@ -121,10 +121,10 @@ export default function page() {
 
               {/* Medicine */}
               <div className="p-5 space-y-4">
-                <div className="flex items-center gap-3 bg-orange-50 rounded-xl px-4 py-3">
+                <div className="flex items-center gap-3 rounded-xl px-4 py-3">
                   <div className="text-orange-600">
                     <svg
-                      className="w-6 h-6"
+                      className="w-6 text-[#37B7AC] h-6"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -141,7 +141,7 @@ export default function page() {
                     <div className="font-medium text-gray-900">
                       {item.medicine}
                     </div>
-                    <div className="text-sm font-semibold text-orange-600">
+                    <div className="text-sm font-semibold text-orange-400">
                       {item.price}
                     </div>
                   </div>
@@ -149,7 +149,7 @@ export default function page() {
 
                 {/* Buttons */}
                 <div className="flex gap-3">
-                  <button className="flex-1 py-3 px-4 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50 transition-colors">
+                  <button className="flex-1 py-3 px-4 border border-red-300 rounded-xl text-red-500 font-medium hover:bg-gray-50 transition-colors">
                     Cancel
                   </button>
                   <button className="flex-1 py-3 px-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors">

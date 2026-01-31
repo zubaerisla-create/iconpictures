@@ -4,8 +4,10 @@
 import { useState } from "react";
 import { ArrowLeft, DollarSign, Download, Clock, X, TrendingUp, Calendar, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function EarningsPage() {
+  const router = useRouter();
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [amount, setAmount] = useState("");
   const [selectedPayment, setSelectedPayment] = useState<string | null>(null);
@@ -34,11 +36,11 @@ export default function EarningsPage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center justify-between sticky top-0 z-20 shadow-sm">
         <div className="flex items-center gap-3 animate-slideRight">
-          <Link href="/doctor/setting/perfomance">
-            <button className="text-gray-700 hover:text-gray-900 transition-all duration-200 hover:scale-110 active:scale-95">
+         
+            <button onClick={()=>router.back()} className="text-gray-700 hover:text-gray-900 transition-all duration-200 hover:scale-110 active:scale-95">
               <ArrowLeft size={26} strokeWidth={2.5} />
             </button>
-          </Link>
+      
           <h1 className="text-xl font-semibold text-gray-900">Earnings</h1>
         </div>
         <div className="w-11 h-11 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center text-white font-semibold shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 animate-slideLeft">

@@ -33,8 +33,8 @@ export default function page() {
   ];
 
   return (
-    <div className=" bg-gray-50 px-4 sm:px-6 ">
-      <div className="mx-auto max-w-4xl">
+    <div className=" bg-gray-50   ">
+      <div className="mx-auto max-w-9xl">
        
         <div className="space-y-6">
           {doctors.map((doctor, index) => (

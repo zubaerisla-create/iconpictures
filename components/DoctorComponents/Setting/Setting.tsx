@@ -14,7 +14,9 @@ import {
   LogOut,
   Trash2
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
+import BanneIcon from '@/public/images/bannericon.png';
 import { useState } from 'react';
 
 export default function SettingsPage() {
@@ -80,14 +82,14 @@ export default function SettingsPage() {
     {
       icon: <Info size={20} />,
       title: "About MedLink",
-      href: "/help/about",
+      href: "/doctor/custom-feature/about",
       iconBg: "bg-gray-100",
       iconColor: "text-gray-600"
     },
     {
       icon: <HelpCircle size={20} />,
       title: "Help centre",
-      href: "/help/center",
+      href: "/doctor/custom-feature/help-centre",
       iconBg: "bg-pink-100",
       iconColor: "text-pink-600"
     }
@@ -104,7 +106,7 @@ export default function SettingsPage() {
       <div className="bg-white border-b border-gray-200 px-5 py-4 sticky top-0 z-10">
         <div className="flex items-center justify-between max-w-9xl mx-auto">
           <div className="flex items-center gap-3">
-            <button className="text-gray-700 hover:text-gray-900 text-xl">←</button>
+           
             <h1 className="text-xl font-semibold text-gray-900">Settings</h1>
           </div>
         </div>
@@ -116,11 +118,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center overflow-hidden">
-                <img 
-                  src="/api/placeholder/48/48" 
-                  alt="Dr. Mickel"
-                  className="w-full h-full object-cover"
-                />
+              <Image src={BanneIcon} alt='hospital' className='w-full h-full' />
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-gray-900">Dr. Mickel</h2>

@@ -35,6 +35,7 @@ export default function DoctorLayout({
           {/* Replace with your actual logo path */}
           <div className="flex items-center">
                {/* Logo */}
+       <Link href="/doctor">
           <Image
             src="/logo.png"   // public/logo.png e thakte hobe
             alt="Logo"
@@ -42,6 +43,7 @@ export default function DoctorLayout({
             height={40}
             priority
           />
+       </Link>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -50,7 +52,7 @@ export default function DoctorLayout({
             <X size={24} />
           </button>
         </div>
-        <nav className="mt-8">
+        <nav className="mt-2">
           {sidebarItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -59,7 +61,7 @@ export default function DoctorLayout({
                 key={item.name}
                 href={item.href}
                 className={`flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-black transition-colors ${
-                  isActive ? 'bg-gray-100 text-[#37B7AC] border-l-4 border-[#37B7AC]' : ''
+                  isActive ? 'bg-[#E9FFFD] text-[#37B7AC] border-l-4 border-[#37B7AC]' : ''
                 }`}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -89,7 +91,7 @@ export default function DoctorLayout({
 
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-6 bg-white text-black">
+        <main className="flex-1 overflow-y-auto  bg-white text-black">
           {children}
         </main>
       </div>

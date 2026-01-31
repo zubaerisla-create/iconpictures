@@ -147,7 +147,7 @@ export default function page() {
                 <div className="flex items-start gap-3">
                   <div className="text-orange-500 mt-0.5">
                     <svg
-                      className="w-5 h-5"
+                      className="w-5 h-5 text-[#37B7AC] "
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"

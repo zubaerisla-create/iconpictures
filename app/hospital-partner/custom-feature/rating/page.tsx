@@ -26,7 +26,7 @@ export default function page() {
       name: "John Smith",
       date: "Nov 08, 2025",
       rating: 5,
-      comment: "Excellent doctor with great communication skills.",
+      comment: "Excellent hospital-partner with great communication skills.",
       avatar: "/avatars/john.jpg", // placeholder
     },
   ];
@@ -36,7 +36,7 @@ export default function page() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
-    <Link href="/doctor/setting/perfomance" >
+    <Link href="/hospital-partner/setting" >
     
           <button className="text-gray-700 hover:text-gray-900">
             <ArrowLeft size={26} strokeWidth={2.5} />

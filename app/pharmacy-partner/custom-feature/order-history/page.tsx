@@ -121,7 +121,7 @@ export default function page() {
         </div>
 
       {/* Grid layout for cards */}
-      <div className="max-w-9xl mx-auto px-4 pt-6">
+      <div className="max-w-9xl mx-auto px-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {mockHistory.map((order, index) => (
             <div
@@ -164,7 +164,7 @@ export default function page() {
                 <div className="flex items-start gap-3">
                   <div className="text-orange-500 mt-0.5">
                     <svg
-                      className="w-5 h-5"
+                      className="w-5 h-5 text-[#37B7AC] "
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"

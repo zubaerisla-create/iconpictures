@@ -1,17 +1,28 @@
-// app/about/page.tsx   or   components/AboutMedLink.tsx
+"use client"
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-export default function page() {
+export default function PrivacyPolicyPage() {
+  const router = useRouter();
+  
+  const handleBack = () => {
+    router.back();
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-5 py-4 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
-          <Link href="/doctor/setting/help-support" className="text-gray-700 hover:text-gray-900">
+          <button
+           onClick={handleBack}
+            className="text-gray-700 hover:text-gray-900 p-1 rounded-md hover:bg-gray-100 transition-colors"
+            aria-label="Go back"
+          >
             <ArrowLeft size={26} strokeWidth={2.5} />
-          </Link>
+          </button>
           <h1 className="text-xl font-semibold text-gray-900">Privacy and Policy</h1>
         </div>
 

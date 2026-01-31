@@ -14,8 +14,8 @@ export default function WithdrawFundsPage() {
   const [amount, setAmount] = useState('');
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-10">
-       <div className="flex items-center justify-between mb-10">
+    <div className="min-h-screen bg-gray-50">
+       <div className="flex items-center justify-between pt-4">
         <div className="flex items-center gap-3">
   <button
     onClick={() => router.back()}

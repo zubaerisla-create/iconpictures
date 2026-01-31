@@ -56,9 +56,9 @@ export default function Booking() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8">
-        <div className="mx-auto max-w-5xl">
-          <h1 className="mb-6 text-2xl font-bold text-gray-900">Appointments</h1>
+      <div className="min-h-screen bg-gray-50  ">
+        <div className="mx-auto max-w-9xl">
+   
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {appointments.map((appt) => (

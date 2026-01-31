@@ -11,6 +11,7 @@ import {
   Trash2,
   X
 } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 export default function Home() {
@@ -38,34 +39,119 @@ export default function Home() {
     closeEditModal();
   };
 
+  // Stats Card Component
+  const StatCard = ({
+    icon,
+    label,
+    value,
+    subValue,
+    colored = false
+  }: {
+    icon: React.ReactNode;
+    label: string;
+    value: string;
+    subValue?: string;
+    colored?: boolean;
+  }) => {
+    // Define color schemes for different card types
+    const getColorScheme = () => {
+      if (label === "Patients") {
+        return {
+          bg: "bg-blue-50",
+          icon: "bg-blue-500 text-white",
+          gradient: "hover:from-blue-100 hover:to-blue-50"
+        };
+      } else if (label === "Appointment") {
+        return {
+          bg: "bg-teal-50",
+          icon: "bg-teal-500 text-white",
+          gradient: "hover:from-teal-100 hover:to-teal-50"
+        };
+      } else if (label === "Ratings") {
+        return {
+          bg: "bg-orange-50",
+          icon: "bg-orange-500 text-white",
+          gradient: "hover:from-orange-100 hover:to-orange-50"
+        };
+      } else if (label === "Earning") {
+        return {
+          bg: "bg-yellow-50",
+          icon: "bg-yellow-500 text-white",
+          gradient: "hover:from-yellow-100 hover:to-yellow-50"
+        };
+      }
+      return {
+        bg: "bg-gray-50",
+        icon: "bg-gray-500 text-white",
+        gradient: "hover:from-gray-100 hover:to-gray-50"
+      };
+    };
+  
+    const colors = getColorScheme();
+  
+    return (
+      <div 
+        className={`
+          ${colors.bg} 
+          rounded-xl p-5 
+          transform transition-all duration-300 ease-out
+          hover:scale-105 
+          hover:shadow-2xl 
+          hover:-translate-y-1
+          cursor-pointer
+          border border-transparent
+          hover:border-white
+          group
+          bg-gradient-to-br ${colors.gradient}
+        `}
+      >
+        <div className="flex items-center gap-3">
+          <div 
+            className={`
+              p-3 rounded-lg ${colors.icon}
+              transform transition-all duration-300
+              group-hover:rotate-12 group-hover:scale-110
+              shadow-md group-hover:shadow-xl
+            `}
+          >
+            {icon}
+          </div>
+          <div className="flex-1">
+            <p className="text-sm text-gray-500 mb-1 transition-colors duration-300 group-hover:text-gray-700">
+              {label}
+            </p>
+            <p className="text-2xl font-bold text-gray-900 transition-all duration-300 group-hover:text-3xl">
+              {value}
+            </p>
+            {subValue && (
+              <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1 transition-all duration-300 group-hover:text-yellow-500">
+                <span className="inline-block transition-transform duration-300 group-hover:scale-125 group-hover:rotate-180">
+                  ★
+                </span> 
+                {subValue}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 pb-10">
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-9xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         
-        {/* Hero Section - same as before */}
-        <div className="relative bg-gradient-to-r from-teal-500 to-teal-600 rounded-2xl overflow-hidden mb-10">
-          <div className="absolute inset-0 bg-black/10" />
-          <div className="relative px-8 py-12 md:py-16 lg:py-20 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="text-white max-w-xl">
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-4">
-                Complete Healthcare Digital Platform
-              </h1>
-              <p className="text-lg md:text-xl text-teal-50 mb-6">
-                Book consultations, manage care, and make secure payments — all in one place.
-              </p>
-            </div>
-            <div className="hidden md:block w-80 lg:w-96 flex-shrink-0">
-              <img 
-                src="https://images.unsplash.com/photo-1612349317150-e1b0a9d2d44f?w=800&auto=format&fit=crop&q=80"
-                alt="Doctor with patient"
-                className="rounded-xl shadow-2xl object-cover h-[380px] w-full"
-              />
-            </div>
-          </div>
-        </div>
+        {/* Hero Section */}
+        <Image
+          src="/hospital.png"
+          alt="hospitalHero"
+          width={1200}
+          height={400}
+          className="w-full h-auto rounded-xl mb-8"
+        />
 
-        {/* Verification Banner - same */}
+        {/* Verification Banner */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-10">
           <div className="flex items-center gap-3 text-green-600 mb-2">
             <CheckCircle2 size={24} className="fill-green-100" />
@@ -76,29 +162,34 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Stats Cards - same */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
-          <StatCard icon={<Stethoscope size={24} />} title="Total Doctor" value="20" color="bg-blue-50 text-blue-700" />
-          <StatCard icon={<User size={24} />} title="Total Patients" value="23" color="bg-purple-50 text-purple-700" />
-          <StatCard icon={<Clock size={24} />} title="Book Availability" value="4.9" color="bg-amber-50 text-amber-700" />
-          <StatCard icon={<DollarSign size={24} />} title="Earning" value="$1290" color="bg-emerald-50 text-emerald-700" />
-        </div>
-
-        {/* Overview Section - same */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">Overview</h2>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-              <input type="text" placeholder="All Doctors" className="w-full pl-12 pr-10 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
-              <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            </div>
-            <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-              <input type="text" placeholder="Referral" className="w-full pl-12 pr-10 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
-              <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            </div>
-          </div>
+        {/* Stats Grid - You can add this section if needed */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          {/* Example stat cards - customize as needed */}
+          <StatCard
+            icon={<User size={24} />}
+            label="Patients"
+            value="145"
+            colored={true}
+          />
+          <StatCard
+            icon={<Clock size={24} />}
+            label="Appointment"
+            value="28"
+            colored={true}
+          />
+          <StatCard
+            icon={<Stethoscope size={24} />}
+            label="Ratings"
+            value="4.8"
+            subValue="(120 reviews)"
+            colored={true}
+          />
+          <StatCard
+            icon={<DollarSign size={24} />}
+            label="Earning"
+            value="$2,450"
+            colored={true}
+          />
         </div>
 
         {/* Available Doctors Section */}
@@ -144,10 +235,10 @@ export default function Home() {
 
       </div>
 
-      {/* Edit Modal (Popup) */}
+      {/* Edit Modal (Popup) - Fixed for large screens */}
       {isEditModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-1xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b">
               <h2 className="text-2xl font-bold text-gray-800">Edit Doctor Information</h2>
@@ -228,29 +319,6 @@ export default function Home() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-// StatCard component remains the same
-function StatCard({
-  icon,
-  title,
-  value,
-  color,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  value: string;
-  color: string;
-}) {
-  return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${color} mb-4`}>
-        {icon}
-      </div>
-      <h4 className="text-gray-600 font-medium mb-1">{title}</h4>
-      <p className="text-3xl font-bold text-gray-900">{value}</p>
     </div>
   );
 }

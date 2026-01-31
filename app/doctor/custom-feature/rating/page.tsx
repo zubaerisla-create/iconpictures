@@ -3,8 +3,10 @@
 
 import { ArrowLeft, Star } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function RatingsPage() {
+  const router =  useRouter();
   const distribution = [
     { stars: 5, count: 89, percentage: 72 },
     { stars: 4, count: 25, percentage: 20 },
@@ -37,11 +39,11 @@ export default function RatingsPage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/doctor/setting/perfomance">
-            <button className="text-gray-700 hover:text-gray-900">
+          
+            <button onClick={()=> router.back()} className="text-gray-700 hover:text-gray-900">
               <ArrowLeft size={24} strokeWidth={2} />
             </button>
-          </Link>
+         
           <h1 className="text-xl font-semibold text-gray-900">Ratings</h1>
         </div>
         <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-medium text-sm">

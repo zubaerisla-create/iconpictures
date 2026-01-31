@@ -34,16 +34,18 @@ export default function page() {
   ];
 
   return (
-    <div className=" bg-gray-50 px-4 sm:px-6 ">
-      <div className="mx-auto max-w-7xl">
+    <div className=" bg-gray-50 ">
+      <div className="mx-auto max-w-9xl">
         {/* Header */}
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-       
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex-1"></div> {/* Empty div for spacing */}
 
-          <button className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-white-700 transition">
-            <span>+</span>
-            <span>Add</span>
-          </button>
+          <div className="flex justify-end">
+            <button className="inline-flex gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-blue-700 transition">
+              <span>+</span>
+              <span>Add</span>
+            </button>
+          </div>
         </div>
 
         {/* Departments Grid */}
@@ -60,8 +62,10 @@ export default function page() {
                 </h3>
               </div>
 
+              <div className="border-1 text-gray-200"></div>
+
               {/* Stats */}
-              <div className="p-6 space-y-5">
+              <div className="p-6 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium text-gray-600">Doctors</span>
                   <span className="text-lg font-semibold text-gray-900">

@@ -1,9 +1,12 @@
-// app/about/page.tsx   or   components/AboutMedLink.tsx
+"use client"
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function page() {
+
+
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
       {/* Header */}

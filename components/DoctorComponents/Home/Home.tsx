@@ -192,7 +192,7 @@ function WeekCard({
   colored?: boolean;
 }) {
   return (
-    <div className="bg-white flex flex-col items-start  rounded-xl p-6 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
+    <div className="bg-orange-100/20 flex flex-col items-start  rounded-xl p-6 shadow-sm border border-orange-400 text-center hover:shadow-md transition-shadow">
       <div
         className={` w-14 h-14  rounded-full flex items-center justify-center mb-4 ${colored ? "bg-teal-100 text-teal-600" : "bg-gray-100 text-gray-600"
           }`}

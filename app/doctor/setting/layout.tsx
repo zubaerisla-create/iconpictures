@@ -23,9 +23,7 @@ export default function SettingsLayout({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
   
-      {/* Tabs Navigation */}
     
       {/* Page Content */}
       <div className="max-w-9xl mx-auto">

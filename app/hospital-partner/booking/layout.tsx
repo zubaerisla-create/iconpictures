@@ -21,7 +21,7 @@ export default function BookingLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-gray-50/50 p-6 md:p-8">
       {/* Header Banner */}
       
-      <div className='text-black font-bold pb-4' >
+      <div className='text-black text-2xl font-bold pb-4' >
         <h1>Bookings</h1>
       </div>
 
