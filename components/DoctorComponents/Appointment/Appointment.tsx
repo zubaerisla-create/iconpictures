@@ -74,22 +74,7 @@ export default function AppointmentRequestsPage() {
         </div>
 
         {/* Logo */}
-        <div className="absolute top-5 left-6 md:left-12 flex items-center gap-2 text-white">
-          <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 font-bold text-xl shadow-md">
-            +
-          </div>
-          <span className="font-bold text-xl tracking-tight">Medikal</span>
-        </div>
-
-        {/* Wavy line */}
-        <svg
-          className="absolute bottom-0 left-0 right-0 w-full h-20 text-teal-50/30"
-          preserveAspectRatio="none"
-          viewBox="0 0 1440 120"
-          fill="currentColor"
-        >
-          <path d="M0,96L80,112C160,128,320,160,480,160C640,160,800,128,960,112C1120,96,1280,96,1360,96L1440,96L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z" />
-        </svg>
+       
       </div>
 
       {/* Tabs */}

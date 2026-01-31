@@ -1,38 +1,114 @@
 // app/page.tsx  (or app/doctor/dashboard/page.tsx)
-import { CalendarDays, DollarSign, MessageSquare, Star, Users } from "lucide-react";
-
+import { BadgeIcon, Balloon, BellIcon, CalendarDays, DollarSign, MessageSquare, Star, StarIcon, User, UserPen, Users } from "lucide-react";
+import BannerImage from '@/public/images/bannerImage.png';
+import BanneIcon from '@/public/images/bannericon.png';
+import Image from "next/image";
+import StatCard from "./Overview/OverviewCard";
+import AppointmentCard from "./AppointmentCard/AppointmentCard";
 export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50/50">
-      {/* Header / Greeting Card */}
-      <div className="relative bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-2xl overflow-hidden mx-4 mt-6 md:mx-8 lg:mx-12 shadow-xl">
-        <div className="px-6 py-8 md:px-10 md:py-12 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold">Good Morning</h1>
-              <p className="text-xl md:text-2xl mt-1">Mr. Aligato</p>
-              <p className="mt-3 text-white/90">How are you feeling today?</p>
-            </div>
 
-            <div className="flex-shrink-0">
-              {/* You can replace with real image or use placeholder */}
-              <div className="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-white/30 shadow-lg bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                <span className="text-5xl">👨‍⚕️</span>
-                {/* <Image src="/doctor-avatar.png" alt="Doctor" width={140} height={140} className="object-cover" /> */}
+      <header className="py-7 w-full items-center sticky top-0 backdrop-blur-3xl z-50   flex flex-row" >
+        <div className="  bg-green-200  p-1 rounded-full ml-auto mx-5 flex flex-row justify-end w-fit ">
+          <p className="text-sm font-medium text-green-500 px-2">Online</p>
+          <p className="h-5 w-5 bg-green-700 rounded-full" ></p>
+        </div>
+        <BellIcon />
+      </header>
+
+
+
+    <div className="relative mx-4 px-8 py-8 text-white rounded-2xl overflow-hidden shadow border-white">
+  <div className="relative z-10">
+    <div className="grid grid-cols-2 md:items-center justify-between gap-6">
+      <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-4">
+          {/* Icon with bounce animation */}
+          <div className="animate-bounce-slow">
+            <Image 
+              src={BanneIcon} 
+              alt="Banner Icon" 
+              width={80} 
+              height={80} 
+              className="object-cover transform transition-all duration-500 hover:scale-110 hover:rotate-6" 
+            />
+          </div>
+          
+          {/* Text with fade-in animation */}
+          <h1 className="text-2xl text-blue-900 md:text-3xl font-bold animate-fade-in-up">
+            Good Morning
+          </h1>
+          
+          <p className="text-xl text-[#3D9C19] md:text-2xl mt-1 animate-fade-in-up animation-delay-200">
+            Mr. Aligato
+          </p>
+          
+          <p className="text-black/40 animate-fade-in-up animation-delay-400">
+            How are you feeling today?
+          </p>
+        </div>
+        
+        {/* Pending Registration Card with hover effects */}
+        <div className="flex w-fit flex-row items-center gap-4 border border-[#3D9C19] p-6 rounded-xl justify-center
+                        transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:-translate-y-2
+                        animate-fade-in-up animation-delay-600 group cursor-pointer
+                        hover:border-[#2d7a13] hover:bg-green-50/30">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center flex-row gap-2">
+              <p className="text-xl font-semibold text-black transition-colors duration-300 group-hover:text-[#2d7a13]">
+                Pending Registration
+              </p>
+              {/* Star with rotation animation */}
+              <div className="animate-pulse">
+                <StarIcon 
+                  size={18} 
+                  color="#D56D10" 
+                  className="transform transition-all duration-500 group-hover:rotate-180 group-hover:scale-125" 
+                />
               </div>
             </div>
+            <p className="text-black/45 transition-colors duration-300 group-hover:text-black/60">
+              Please complete <br /> your Profile to start Consultation
+            </p>
           </div>
-        </div>
-
-        {/* Profile completed badge */}
-        <div className="absolute top-4 right-4 md:top-6 md:right-8 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
-          <span className="text-green-300 text-lg">✓</span>
-          <span>Profile Completed</span>
+          
+          <div>
+            {/* Button with hover animation */}
+            <button className="border flex gap-2 mt-2 flex-row items-center text-[#D56D10] px-2 py-1 rounded
+                               transform transition-all duration-300 
+                               hover:bg-[#D56D10] hover:text-white hover:scale-110 hover:shadow-lg
+                               active:scale-95">
+              <UserPen className="transform transition-transform duration-300 group-hover:rotate-12" />
+              Add Your Details
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Doctor Image with float animation */}
+      <div className="flex flex-row justify-center items-center">
+        <div className="animate-float">
+          <Image 
+            src={BannerImage} 
+            alt="Doctor" 
+            width={400} 
+            height={400} 
+            className="object-cover transform transition-all duration-500 hover:scale-110" 
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+ 
+
+
       {/* Stats Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4 mt-8 md:px-8 lg:px-12">
+      <p className="font-bold px-4 mt-8 md:px-8 lg:px-12 py-2" >Overview</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4  md:px-8 lg:px-12">
         <StatCard icon={<Users className="w-6 h-6" />} label="Patients" value="120" />
         <StatCard icon={<CalendarDays className="w-6 h-6" />} label="Appointment" value="8" />
         <StatCard
@@ -57,6 +133,10 @@ export default function Home() {
           <button className="text-teal-600 hover:text-teal-800 font-medium text-sm flex items-center gap-1">
             View all →
           </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -97,101 +177,8 @@ export default function Home() {
   );
 }
 
-// ────────────────────────────────────────────────
-// Reusable Components
-// ────────────────────────────────────────────────
 
-type StatCardProps = {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  subValue?: string;
-  colored?: boolean;
-};
 
-function StatCard({ icon, label, value, subValue, colored = false }: StatCardProps) {
-  return (
-    <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-      <div className="flex items-center gap-4">
-        <div
-          className={`p-3 rounded-lg ${
-            colored ? "bg-teal-100 text-teal-600" : "bg-gray-100 text-gray-600"
-          }`}
-        >
-          {icon}
-        </div>
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-800 mt-0.5">{value}</p>
-          {subValue && <p className="text-xs text-gray-400">★ {subValue}</p>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-type AppointmentCardProps = {
-  name: string;
-  type: "Urgent" | "General";
-  reason: string;
-  time: string;
-  age: string;
-  gender: "male" | "female";
-  callType: "Audio Call" | "Video Call";
-};
-
-function AppointmentCard({
-  name,
-  type,
-  reason,
-  time,
-  age,
-  gender,
-  callType,
-}: AppointmentCardProps) {
-  const typeColor = type === "Urgent" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700";
-
-  return (
-    <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-all">
-      <div className="flex items-start gap-4">
-        <div
-          className={`w-14 h-14 rounded-full flex-shrink-0 ${
-            gender === "female" ? "bg-pink-100" : "bg-blue-100"
-          } flex items-center justify-center text-2xl`}
-        >
-          {gender === "female" ? "👩" : "👨"}
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-gray-900 truncate">{name}</h3>
-            <span
-              className={`text-xs px-2.5 py-1 rounded-full font-medium ${typeColor}`}
-            >
-              {type}
-            </span>
-          </div>
-
-          <p className="text-sm text-gray-600 mt-1">{reason}</p>
-          <p className="text-xs text-gray-500 mt-2">{age}</p>
-
-          <div className="mt-4 flex items-center justify-between">
-            <p className="text-base font-medium text-gray-900">{time}</p>
-            <button
-              className={`text-xs px-4 py-2 rounded-lg font-medium ${
-                callType.includes("Video")
-                  ? "bg-purple-100 text-purple-700 hover:bg-purple-200"
-                  : "bg-blue-100 text-blue-700 hover:bg-blue-200"
-              }`}
-            >
-              {callType}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function WeekCard({
   icon,
@@ -205,11 +192,10 @@ function WeekCard({
   colored?: boolean;
 }) {
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
+    <div className="bg-white flex flex-col items-start  rounded-xl p-6 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
       <div
-        className={`mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4 ${
-          colored ? "bg-teal-100 text-teal-600" : "bg-gray-100 text-gray-600"
-        }`}
+        className={` w-14 h-14  rounded-full flex items-center justify-center mb-4 ${colored ? "bg-teal-100 text-teal-600" : "bg-gray-100 text-gray-600"
+          }`}
       >
         {icon}
       </div>
