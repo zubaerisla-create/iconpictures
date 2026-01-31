@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Mail, Lock, Stethoscope, Pill, Building2 } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +12,14 @@ type UserRole = 'doctor' | 'pharmacy-partner' | 'hospital-partner';
 
 export default function LoginPage() {
     const router = useRouter();
-    const [selectedRole, setSelectedRole] = useState<UserRole>('doctor');
+    const searchParams = useSearchParams();
+    
+    // Get role from URL query parameter, default to 'doctor'
+    const roleFromUrl = searchParams.get('role') as UserRole;
+    const validRoles: UserRole[] = ['doctor', 'pharmacy-partner', 'hospital-partner'];
+    const defaultRole = validRoles.includes(roleFromUrl) ? roleFromUrl : 'doctor';
+    
+    const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole);
     const [formData, setFormData] = useState<LoginFormData>({
         email: '',
         password: '',
@@ -21,6 +28,13 @@ export default function LoginPage() {
     const [errors, setErrors] = useState<Partial<Record<keyof LoginFormData, string>>>({});
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+
+    // Update selectedRole when URL changes
+    useEffect(() => {
+        if (roleFromUrl && validRoles.includes(roleFromUrl)) {
+            setSelectedRole(roleFromUrl);
+        }
+    }, [roleFromUrl]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, type, checked } = e.target;
@@ -34,8 +48,6 @@ export default function LoginPage() {
             setErrors((prev) => ({ ...prev, [name]: undefined }));
         }
     };
-
-
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -51,7 +63,7 @@ export default function LoginPage() {
             console.log('Login successful:', validatedData);
             console.log('Selected Role:', selectedRole);
 
-            // Navigate to role-specific dashboard
+            // Navigate to role-specific dashboard based on selected role
             router.push(`/${selectedRole}`);
         } catch (error: unknown) {
             if (error instanceof ZodError) {
@@ -75,6 +87,14 @@ export default function LoginPage() {
         router.push('/auth/forgot-password');
     };
 
+    const handleRoleChange = (role: UserRole) => {
+        setSelectedRole(role);
+        // Update URL with selected role without navigating
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('role', role);
+        router.push(`?${params.toString()}`, { scroll: false });
+    };
+
     const roleButtons = [
         { value: 'doctor' as UserRole, label: 'Doctor', icon: Stethoscope },
         { value: 'pharmacy-partner' as UserRole, label: 'Pharmacy', icon: Pill },
@@ -82,7 +102,7 @@ export default function LoginPage() {
     ];
 
     return (
-        <div className="min-h-screen flex items-center justify-center  px-4 py-8">
+        <div className="min-h-screen flex items-center justify-center px-4 py-8">
             <div className="w-full max-w-md">
                 <div className="bg-white rounded-2xl shadow-lg p-8">
                     {/* Header */}
@@ -98,19 +118,15 @@ export default function LoginPage() {
                             return (
                                 <div
                                     key={role.value}
-                                    
-                                    onClick={() => {
-                                        router.push(`/${role.value}`);
-                                    }}
+                                    onClick={() => handleRoleChange(role.value)}
                                     className={`
-                                        flex-1 flex flex-row w-fit items-center  py-0 px-2 rounded-full cursor-pointer  transition-all duration-200
+                                        flex-1 flex flex-row w-fit items-center py-0 px-2 rounded-full cursor-pointer transition-all duration-200
                                         ${isSelected
                                             ? 'border-[#0078D4] bg-[#0078D4]/10 text-[#0078D4]'
                                             : 'border-gray-200 bg-white text-gray-600 hover:border-[#0078D4]/50 hover:bg-[#0078D4]/5'
                                         }
                                     `}
                                 >
-                                    {/* <Icon className="w-5 h-5" /> */}
                                     <span className="text-xs font-medium">{role.label}</span>
                                 </div>
                             );
@@ -196,7 +212,7 @@ export default function LoginPage() {
                             className="w-full"
                             disabled={isLoading}
                         >
-                            {isLoading ? 'Logging in...' : 'Login'}
+                            {isLoading ? 'Logging in...' : `Login as ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1).replace('-partner', '')}`}
                         </Button>
                     </form>
 

@@ -91,7 +91,7 @@ export default function HospitalOfficialDetails({
         registrationCertificate: validatedData.registrationCertificate || null,
       });
     } catch (error: unknown) {
-      if (error instanceof ZodError) {
+     if (error instanceof ZodError<HospitalOfficialDetailsFormData>) {
         const formattedErrors: Partial<Record<keyof HospitalOfficialDetailsFormData, string>> = {};
         error.errors.forEach((err) => {
           if (err.path[0]) {
