@@ -19,7 +19,7 @@ interface PharmacyOfficialDetailsProps {
 }
 
 export default function PharmacyOfficialDetails({ onSubmit, onBack }: PharmacyOfficialDetailsProps) {
-const router = useRouter();
+  const router = useRouter();
   const [formData, setFormData] = useState({
     pharmacyName: '',
     licenseNumber: '',
@@ -34,14 +34,20 @@ const router = useRouter();
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
+      // Create a new object without the error for this field
+      const newErrors = { ...errors };
+      delete newErrors[name];
+      setErrors(newErrors);
     }
   };
 
   const handleFileUpload = (file: File | null) => {
     setRegistrationFile(file);
     if (errors.registrationCertificate) {
-      setErrors((prev) => ({ ...prev, registrationCertificate: undefined }));
+      // Create a new object without the registrationCertificate error
+      const newErrors = { ...errors };
+      delete newErrors.registrationCertificate;
+      setErrors(newErrors);
     }
   };
 
@@ -50,7 +56,6 @@ const router = useRouter();
     setIsLoading(true);
 
     try {
-
       const newErrors: Record<string, string> = {};
       if (!formData.pharmacyName.trim()) newErrors.pharmacyName = 'Pharmacy name is required';
       if (!formData.licenseNumber.trim()) newErrors.licenseNumber = 'License number is required';
@@ -68,7 +73,7 @@ const router = useRouter();
         ...formData,
         registrationCertificate: registrationFile,
       });
-      localStorage.setItem('role', 'pharmacy-partner')
+      localStorage.setItem('role', 'pharmacy-partner');
       const data = { ...formData, registrationCertificate: registrationFile };
       console.log('Pharmacy Official Details Submitted:', data);
       router.push('/auth/verification');

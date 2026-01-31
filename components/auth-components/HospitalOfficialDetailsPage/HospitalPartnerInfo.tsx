@@ -7,6 +7,7 @@ import { HospitalSignupFormData, hospitalSignupSchema } from '@/lib/interface/ho
 import { Eye, EyeOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import { ZodError } from 'zod';
 
 export default function HospitalPartnerInfo({ 
   onNext 
@@ -39,19 +40,26 @@ export default function HospitalPartnerInfo({
 
     try {
       // Validate with Zod
-    //   const validatedData = hospitalSignupSchema.parse(formData);
+      const validatedData = hospitalSignupSchema.parse(formData);
       
       // Move to step 2 (official details) and pass form data
-      onNext(formData);
-    } catch (error: any) {
-      if (error.errors) {
+      onNext(validatedData);
+    } catch (error) {
+      if (error instanceof ZodError) {
         const formattedErrors: Partial<Record<keyof HospitalSignupFormData, string>> = {};
-        error.errors.forEach((err: any) => {
+        error.errors.forEach((err) => {
           if (err.path[0]) {
-            formattedErrors[err.path[0] as keyof HospitalSignupFormData] = err.message;
+            const fieldName = err.path[0] as keyof HospitalSignupFormData;
+            formattedErrors[fieldName] = err.message;
           }
         });
         setErrors(formattedErrors);
+      } else {
+        // Handle other errors
+        console.error('An unexpected error occurred:', error);
+        setErrors({ 
+          password: 'An unexpected error occurred. Please try again.' 
+        });
       }
     } finally {
       setIsLoading(false);
@@ -203,7 +211,7 @@ export default function HospitalPartnerInfo({
           <p className="text-center text-sm text-gray-600 mt-6">
             Already have an account?{' '}
             <button
-              onClick={() => router.push('/auth/hospital-partner/login')}
+              onClick={() => router.push('/auth/sign-in')}
               className="text-[#0078D4] font-medium hover:underline"
             >
               Login here

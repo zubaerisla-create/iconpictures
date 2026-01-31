@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { FileUpload } from '../PharmacySignupPage/FileUpload';
 import { Button } from '@/components/ui/Button';
 import { ArrowLeft } from 'lucide-react';
-import { keyof } from 'zod';
+import { ZodError } from 'zod';
 
 const SPECIALTY_OPTIONS: SelectOption[] = [
   { value: 'cardiology', label: 'Cardiology' },
@@ -90,17 +90,19 @@ export default function HospitalOfficialDetails({
         specialties: validatedData.specialties,
         registrationCertificate: validatedData.registrationCertificate || null,
       });
-    } catch (error: any) {
-      if (error.errors) {
+    } catch (error: unknown) {
+      if (error instanceof ZodError) {
         const formattedErrors: Partial<Record<keyof HospitalOfficialDetailsFormData, string>> = {};
-        error.errors.forEach((err: any) => {
+        error.errors.forEach((err) => {
           if (err.path[0]) {
-            formattedErrors[
-              err.path[0] as keyof HospitalOfficialDetailsFormData
-            ] = err.message;
+            const fieldName = err.path[0] as keyof HospitalOfficialDetailsFormData;
+            formattedErrors[fieldName] = err.message;
           }
         });
         setErrors(formattedErrors);
+      } else {
+        // Handle other types of errors if needed
+        console.error('An unexpected error occurred:', error);
       }
     } finally {
       setIsLoading(false);

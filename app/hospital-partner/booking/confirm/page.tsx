@@ -3,11 +3,30 @@ import { useState } from 'react';
 import Image from "next/image";
 import { CalendarDays, Clock, X } from "lucide-react";
 
+interface MedicalHistoryRecord {
+  title: string;
+  date: string;
+  icon: string;
+  status: string;
+  color: string;
+}
+
+interface Appointment {
+  id: number;
+  name: string;
+  avatar: string;
+  age: number;
+  date: string;
+  time: string;
+  doctor: string;
+  medicalHistory: MedicalHistoryRecord[];
+}
+
 export default function Page() {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [selectedAppointment, setSelectedAppointment] = useState<any>(null);
+  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
 
-  const appointments = [
+  const appointments: Appointment[] = [
     {
       id: 1,
       name: "Sarah Johnson",
@@ -49,14 +68,13 @@ export default function Page() {
       time: "9:30 PM",
       doctor: "Dr. Emily Rodriguez",
       medicalHistory: [
-        // You can add different history for each patient
         { title: "Blood Test", date: "Nov 10, 2025", icon: "🧪", status: "Normal", color: "bg-orange-100 text-orange-700" },
       ],
     },
     // ... other appointments (add avatar, age, medicalHistory as needed)
   ];
 
-  const openDetails = (appt: any) => {
+  const openDetails = (appt: Appointment) => {
     setSelectedAppointment(appt);
     setIsDetailsOpen(true);
   };
@@ -176,7 +194,7 @@ export default function Page() {
               </h3>
 
               <div className="space-y-4">
-                {selectedAppointment.medicalHistory.map((record: any, index: number) => (
+                {selectedAppointment.medicalHistory.map((record, index) => (
                   <div
                     key={index}
                     className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 border border-gray-100"

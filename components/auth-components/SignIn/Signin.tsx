@@ -6,6 +6,7 @@ import { Eye, EyeOff, Mail, Lock, Stethoscope, Pill, Building2 } from 'lucide-re
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { LoginFormData, loginSchema } from '@/lib/interface/sign-in/sign-in';
+import { ZodError } from 'zod';
 
 type UserRole = 'doctor' | 'pharmacy-partner' | 'hospital-partner';
 
@@ -52,15 +53,18 @@ export default function LoginPage() {
 
             // Navigate to role-specific dashboard
             router.push(`/${selectedRole}`);
-        } catch (error: any) {
-            if (error.errors) {
+        } catch (error: unknown) {
+            if (error instanceof ZodError) {
                 const formattedErrors: Partial<Record<keyof LoginFormData, string>> = {};
-                error.errors.forEach((err: any) => {
+                error.errors.forEach((err) => {
                     if (err.path[0]) {
                         formattedErrors[err.path[0] as keyof LoginFormData] = err.message;
                     }
                 });
                 setErrors(formattedErrors);
+            } else {
+                console.error('Login error:', error);
+                // Handle other types of errors if needed
             }
         } finally {
             setIsLoading(false);
@@ -200,7 +204,7 @@ export default function LoginPage() {
                     <p className="text-center text-sm text-gray-600 mt-6">
                         Don't have an account?{' '}
                         <button
-                            onClick={() => router.push('/auth/signup')}
+                            onClick={() => router.push('/auth')}
                             className="text-[#0078D4] font-medium hover:underline"
                         >
                             Sign up here

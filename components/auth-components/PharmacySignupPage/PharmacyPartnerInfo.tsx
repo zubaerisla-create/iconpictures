@@ -189,7 +189,7 @@ export default function PharmacyPartnerInfo({ onNext }: { onNext: (formData: Pha
           <p className="text-center text-sm text-gray-600 mt-6">
             Already have an account?{' '}
             <button
-              onClick={() => router.push('/auth/pharmacy-partner/login')}
+              onClick={() => router.push('/auth/sign-in')}
               className="text-[#0078D4] font-medium hover:underline"
             >
               Login here
