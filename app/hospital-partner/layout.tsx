@@ -13,8 +13,6 @@ const sidebarItems = [
   { name: 'Settings', href: '/hospital-partner/setting', icon: Settings },
 ];
 
-
-
 export default function HospitalLayout({
   children,
 }: {
@@ -32,18 +30,17 @@ export default function HospitalLayout({
         }`}
       >
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
-          {/* Replace with your actual logo path */}
+          {/* Logo */}
           <div className="flex items-center">
-               {/* Logo */}
-      <Link href="/hospital-partner" >
-          <Image
-            src="/logo.png"   // public/logo.png e thakte hobe
-            alt="Logo"
-            width={120}
-            height={40}
-            priority
-          />
-      </Link>
+            <Link href="/hospital-partner">
+              <Image
+                src="/logo.png"   // public/logo.png e thakte hobe
+                alt="Logo"
+                width={120}
+                height={40}
+                priority
+              />
+            </Link>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -88,7 +85,27 @@ export default function HospitalLayout({
 
       {/* Main content area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        
+        {/* Mobile Header with Menu Button */}
+        <header className="sticky top-0 z-40 flex items-center h-16 px-4 bg-white border-b border-gray-200 lg:hidden">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 text-gray-700 hover:text-black"
+          >
+            <Menu size={24} />
+          </button>
+          <div className="ml-4">
+            <Link href="/hospital-partner">
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                width={100}
+                height={35}
+                priority
+              />
+            </Link>
+          </div>
+        </header>
+
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto bg-white text-black">
           {children}

@@ -81,50 +81,56 @@ const mockData: Prescription[] = [
 
 export default function page() {
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-4 sm:py-6 lg:py-8 px-3 sm:px-4 lg:px-6">
       <div className="max-w-9xl mx-auto">
-        <div className='flex items-center gap-2 mb-6'>
+        <div className='flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6'>
           <Link href="/pharmacy-partner" className="text-gray-700 hover:text-gray-900">
-            <ArrowLeft size={26} strokeWidth={2.5} />
+            <ArrowLeft size={22} className="sm:w-6 sm:h-6" strokeWidth={2.5} />
           </Link>
           
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
             Request Prescription
           </h1>
         </div>
 
-        <div className="flex flex-row flex-wrap gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {mockData.map((item, i) => (
             <div
               key={i}
-              className="flex-1 min-w-[340px] max-w-[400px] rounded-2xl border border-orange-200 bg-white shadow-sm overflow-hidden"
+              className="w-full rounded-xl sm:rounded-2xl border border-orange-200 bg-white shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300"
             >
               {/* Header */}
-              <div className=" px-5 py-4 border-b border-orange-200">
+              <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-orange-200">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-sm">
+                  <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
                     <Image
                       src={item.avatar}
                       alt={item.name}
                       fill
                       className="object-cover"
+                      sizes="(max-width: 640px) 40px, 48px"
                     />
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{item.name}</h3>
-                    <p className="text-sm text-gray-600">
-                      {item.address} • {item.phone}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-gray-900 truncate text-sm sm:text-base">
+                      {item.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-600 truncate">
+                      {item.address}
+                    </p>
+                    <p className="text-xs sm:text-sm text-gray-500">
+                      {item.phone}
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* Medicine */}
-              <div className="p-5 space-y-4">
-                <div className="flex items-center gap-3 rounded-xl px-4 py-3">
-                  <div className="text-orange-600">
+              <div className="p-4 sm:p-5 space-y-3 sm:space-y-4">
+                <div className="flex items-center gap-3 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 bg-gray-50">
+                  <div className="text-[#37B7AC] flex-shrink-0">
                     <svg
-                      className="w-6 text-[#37B7AC] h-6"
+                      className="w-5 h-5 sm:w-6 sm:h-6"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -137,22 +143,22 @@ export default function page() {
                       />
                     </svg>
                   </div>
-                  <div>
-                    <div className="font-medium text-gray-900">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-gray-900 truncate text-sm sm:text-base">
                       {item.medicine}
                     </div>
-                    <div className="text-sm font-semibold text-orange-400">
+                    <div className="text-sm font-semibold text-orange-500">
                       {item.price}
                     </div>
                   </div>
                 </div>
 
                 {/* Buttons */}
-                <div className="flex gap-3">
-                  <button className="flex-1 py-3 px-4 border border-red-300 rounded-xl text-red-500 font-medium hover:bg-gray-50 transition-colors">
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                  <button className="flex-1 py-2 sm:py-3 px-4 border border-red-300 rounded-lg sm:rounded-xl text-red-500 font-medium hover:bg-red-50 transition-colors text-sm sm:text-base">
                     Cancel
                   </button>
-                  <button className="flex-1 py-3 px-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors">
+                  <button className="flex-1 py-2 sm:py-3 px-4 bg-blue-600 text-white rounded-lg sm:rounded-xl font-medium hover:bg-blue-700 transition-colors text-sm sm:text-base">
                     Accept
                   </button>
                 </div>
@@ -160,6 +166,19 @@ export default function page() {
             </div>
           ))}
         </div>
+
+        {/* Empty state for loading or no data */}
+        {mockData.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-gray-400 mb-4">
+              <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No prescriptions found</h3>
+            <p className="text-gray-500">There are no prescription requests at the moment.</p>
+          </div>
+        )}
       </div>
     </div>
   );
