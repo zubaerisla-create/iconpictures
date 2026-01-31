@@ -5,110 +5,114 @@ import BanneIcon from '@/public/images/bannericon.png';
 import Image from "next/image";
 import StatCard from "./Overview/OverviewCard";
 import AppointmentCard from "./AppointmentCard/AppointmentCard";
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50/50">
-
-      <header className="py-7 w-full items-center sticky top-0 backdrop-blur-3xl z-50   flex flex-row" >
-        <div className="  bg-green-200  p-1 rounded-full ml-auto mx-5 flex flex-row justify-end w-fit ">
-          <p className="text-sm font-medium text-green-500 px-2">Online</p>
-          <p className="h-5 w-5 bg-green-700 rounded-full" ></p>
-        </div>
-        <BellIcon />
-      </header>
-
-
-
-    <div className="relative mx-4 px-8 py-8 text-white rounded-2xl overflow-hidden shadow border-white">
-  <div className="relative z-10">
-    <div className="grid grid-cols-2 md:items-center justify-between gap-6">
-      <div className="flex flex-col gap-2.5">
-        <div className="flex flex-col gap-4">
-          {/* Icon with bounce animation */}
-          <div className="animate-bounce-slow">
-            <Image 
-              src={BanneIcon} 
-              alt="Banner Icon" 
-              width={80} 
-              height={80} 
-              className="object-cover transform transition-all duration-500 hover:scale-110 hover:rotate-6" 
-            />
-          </div>
+      {/* Fixed Header with proper z-index and padding */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-gray-200">
+        <div className="flex items-center justify-between px-4 py-4 lg:px-8 lg:py-7">
+          {/* Left side - Empty on small screens, content on large screens if needed */}
+          <div className="lg:hidden"></div>
           
-          {/* Text with fade-in animation */}
-          <h1 className="text-2xl text-blue-900 md:text-3xl font-bold animate-fade-in-up">
-            Good Morning
-          </h1>
-          
-          <p className="text-xl text-[#3D9C19] md:text-2xl mt-1 animate-fade-in-up animation-delay-200">
-            Mr. Aligato
-          </p>
-          
-          <p className="text-black/40 animate-fade-in-up animation-delay-400">
-            How are you feeling today?
-          </p>
-        </div>
-        
-        {/* Pending Registration Card with hover effects */}
-        <div className="flex w-fit flex-row items-center gap-4 border border-[#3D9C19] p-6 rounded-xl justify-center
-                        transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:-translate-y-2
-                        animate-fade-in-up animation-delay-600 group cursor-pointer
-                        hover:border-[#2d7a13] hover:bg-green-50/30">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center flex-row gap-2">
-              <p className="text-xl font-semibold text-black transition-colors duration-300 group-hover:text-[#2d7a13]">
-                Pending Registration
-              </p>
-              {/* Star with rotation animation */}
-              <div className="animate-pulse">
-                <StarIcon 
-                  size={18} 
-                  color="#D56D10" 
-                  className="transform transition-all duration-500 group-hover:rotate-180 group-hover:scale-125" 
-                />
-              </div>
+          {/* Right side - Status and Bell */}
+          <div className="flex items-center gap-4 ml-auto">
+            <div className="flex items-center gap-2 bg-green-100/80 px-3 py-1.5 rounded-full">
+              <p className="text-sm font-medium text-green-600">Online</p>
+              <div className="h-2 w-2 bg-green-600 rounded-full"></div>
             </div>
-            <p className="text-black/45 transition-colors duration-300 group-hover:text-black/60">
-              Please complete <br /> your Profile to start Consultation
-            </p>
-          </div>
-          
-          <div>
-            {/* Button with hover animation */}
-            <button className="border flex gap-2 mt-2 flex-row items-center text-[#D56D10] px-2 py-1 rounded
-                               transform transition-all duration-300 
-                               hover:bg-[#D56D10] hover:text-white hover:scale-110 hover:shadow-lg
-                               active:scale-95">
-              <UserPen className="transform transition-transform duration-300 group-hover:rotate-12" />
-              Add Your Details
+            <button className="p-2 rounded-full hover:bg-gray-100 transition-colors">
+              <BellIcon size={20} className="text-gray-600" />
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Doctor Image with float animation */}
-      <div className="flex flex-row justify-center items-center">
-        <div className="animate-float">
-          <Image 
-            src={BannerImage} 
-            alt="Doctor" 
-            width={400} 
-            height={400} 
-            className="object-cover transform transition-all duration-500 hover:scale-110" 
-          />
+      {/* Main Content */}
+      <div className="relative mx-4 px-4 py-8 text-white rounded-2xl overflow-hidden shadow border-white md:mx-8 lg:mx-12">
+        <div className="relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 md:items-center justify-between gap-6">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-4">
+                {/* Icon with bounce animation */}
+                <div className="animate-bounce-slow">
+                  <Image 
+                    src={BanneIcon} 
+                    alt="Banner Icon" 
+                    width={80} 
+                    height={80} 
+                    className="object-cover transform transition-all duration-500 hover:scale-110 hover:rotate-6" 
+                  />
+                </div>
+                
+                {/* Text with fade-in animation */}
+                <h1 className="text-2xl text-blue-900 md:text-3xl font-bold animate-fade-in-up">
+                  Good Morning
+                </h1>
+                
+                <p className="text-xl text-[#3D9C19] md:text-2xl mt-1 animate-fade-in-up animation-delay-200">
+                  Mr. Aligato
+                </p>
+                
+                <p className="text-black/40 animate-fade-in-up animation-delay-400">
+                  How are you feeling today?
+                </p>
+              </div>
+              
+              {/* Pending Registration Card */}
+              <div className="flex w-full flex-col sm:flex-row items-start sm:items-center gap-4 border border-[#3D9C19] p-4 sm:p-6 rounded-xl justify-between
+                              transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl
+                              animate-fade-in-up animation-delay-600 group cursor-pointer
+                              hover:border-[#2d7a13] hover:bg-green-50/30 mt-4">
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center flex-row gap-2">
+                    <p className="text-lg sm:text-xl font-semibold text-black transition-colors duration-300 group-hover:text-[#2d7a13]">
+                      Pending Registration
+                    </p>
+                    <div className="animate-pulse">
+                      <StarIcon 
+                        size={18} 
+                        color="#D56D10" 
+                        className="transform transition-all duration-500 group-hover:rotate-180 group-hover:scale-125" 
+                      />
+                    </div>
+                  </div>
+                  <p className="text-black/45 transition-colors duration-300 group-hover:text-black/60 text-sm sm:text-base">
+                    Please complete your Profile to start Consultation
+                  </p>
+                </div>
+                
+                <div className="w-full sm:w-auto mt-2 sm:mt-0">
+                  <button className="border flex gap-2 w-full sm:w-auto justify-center flex-row items-center text-[#D56D10] px-4 py-2 rounded
+                                     transform transition-all duration-300 
+                                     hover:bg-[#D56D10] hover:text-white hover:shadow-lg
+                                     active:scale-95 text-sm sm:text-base">
+                    <UserPen className="transform transition-transform duration-300 group-hover:rotate-12" size={18} />
+                    Add Your Details
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Doctor Image */}
+            <div className="flex flex-row justify-center items-center mt-6 md:mt-0">
+              <div className="animate-float">
+                <Image 
+                  src={BannerImage} 
+                  alt="Doctor" 
+                  width={400} 
+                  height={400} 
+                  className="object-cover w-full max-w-[300px] md:max-w-[400px] transform transition-all duration-500 hover:scale-110" 
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-
- 
-
 
       {/* Stats Overview */}
-      <p className="font-bold px-4 mt-8 md:px-8 lg:px-12 py-2" >Overview</p>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4  md:px-8 lg:px-12">
+      <p className="font-bold px-4 mt-8 md:px-8 lg:px-12 py-2">Overview</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4 md:px-8 lg:px-12">
         <StatCard icon={<Users className="w-6 h-6" />} label="Patients" value="120" />
         <StatCard icon={<CalendarDays className="w-6 h-6" />} label="Appointment" value="8" />
         <StatCard
@@ -136,17 +140,13 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <AppointmentCard
             name="David"
             type="Urgent"
             reason="Regular Checkup"
             time="10:00 AM"
             age="15 years old"
-            gender="female" // for avatar styling
+            gender="female"
             callType="Audio Call"
           />
 
@@ -177,9 +177,6 @@ export default function Home() {
   );
 }
 
-
-
-
 function WeekCard({
   icon,
   label,
@@ -192,9 +189,9 @@ function WeekCard({
   colored?: boolean;
 }) {
   return (
-    <div className="bg-orange-100/20 flex flex-col items-start  rounded-xl p-6 shadow-sm border border-orange-400 text-center hover:shadow-md transition-shadow">
+    <div className="bg-orange-100/20 flex flex-col items-start rounded-xl p-6 shadow-sm border border-orange-400 text-center hover:shadow-md transition-shadow">
       <div
-        className={` w-14 h-14  rounded-full flex items-center justify-center mb-4 ${colored ? "bg-teal-100 text-teal-600" : "bg-gray-100 text-gray-600"
+        className={`w-14 h-14 rounded-full flex items-center justify-center mb-4 ${colored ? "bg-teal-100 text-teal-600" : "bg-gray-100 text-gray-600"
           }`}
       >
         {icon}

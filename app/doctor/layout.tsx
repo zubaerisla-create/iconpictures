@@ -88,10 +88,29 @@ export default function DoctorLayout({
 
       {/* Main content area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-
+        {/* Header with menu button for mobile */}
+        <header className="sticky top-0 z-40 flex items-center h-16 px-4 bg-white border-b border-gray-200 lg:hidden">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 text-gray-700 hover:text-black"
+          >
+            <Menu size={24} />
+          </button>
+          <div className="ml-4">
+            <Link href="/doctor">
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                width={100}
+                height={35}
+                priority
+              />
+            </Link>
+          </div>
+        </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto  bg-white text-black">
+        <main className="flex-1 overflow-y-auto bg-white text-black">
           {children}
         </main>
       </div>
