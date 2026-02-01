@@ -1,12 +1,14 @@
-// app/page.tsx  (or app/doctor/dashboard/page.tsx)
+"use client"
 import { BadgeIcon, Balloon, BellIcon, CalendarDays, DollarSign, MessageSquare, Star, StarIcon, User, UserPen, Users } from "lucide-react";
 import BannerImage from '@/public/images/bannerImage.png';
-import BanneIcon from '@/public/images/bannericon.png';
+import logo from '@/public/logo.png';
 import Image from "next/image";
 import StatCard from "./Overview/OverviewCard";
 import AppointmentCard from "./AppointmentCard/AppointmentCard";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
   return (
     <div className="min-h-screen bg-gray-50/50">
       {/* Fixed Header with proper z-index and padding */}
@@ -37,10 +39,10 @@ export default function Home() {
                 {/* Icon with bounce animation */}
                 <div className="animate-bounce-slow">
                   <Image 
-                    src={BanneIcon} 
-                    alt="Banner Icon" 
-                    width={80} 
-                    height={80} 
+                    src={logo} 
+                    alt="logo Icon" 
+                    width={100} 
+                    height={100} 
                     className="object-cover transform transition-all duration-500 hover:scale-110 hover:rotate-6" 
                   />
                 </div>
@@ -83,7 +85,7 @@ export default function Home() {
                 </div>
                 
                 <div className="w-full sm:w-auto mt-2 sm:mt-0">
-                  <button className="border flex gap-2 w-full sm:w-auto justify-center flex-row items-center text-[#D56D10] px-4 py-2 rounded
+                  <button onClick={()=>router.push("/doctor/custom-feature/edit-profile")} className="border flex gap-2 w-full sm:w-auto justify-center flex-row items-center text-[#D56D10] px-4 py-2 rounded
                                      transform transition-all duration-300 
                                      hover:bg-[#D56D10] hover:text-white hover:shadow-lg
                                      active:scale-95 text-sm sm:text-base">

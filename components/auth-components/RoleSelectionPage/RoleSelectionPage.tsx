@@ -19,13 +19,13 @@ export default function RoleSelectionPage() {
     };
 
     return (
-        <div className=" flex items-center w-full md:w-[600px] mx-auto justify-center px-12 bg-white py-12 shadow-2xs border rounded-md   ">
+        <div className=" flex items-center w-full md:w-[600px] mx-auto justify-center px-12 bg-white py-12 shadow-2xs border border-gray-200 rounded-md   ">
             <div className='w-full px-4 h-full border-dashed border-l-2 border-blue-200 rounded-t-[90px]' >
                 <div className="w-full  ">
                     {/* Header */}
                     <div className="text-center py-4">
                         <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                            Welcome to MediLink
+                            Welcome to my myMedPal
                         </h1>
                         <p className="text-gray-600 text-xl">
                             Choose account type to get started

@@ -73,7 +73,7 @@ export default function HospitalLayout({
           })}
           <div className="absolute bottom-0 w-full border-t border-gray-200">
             <Link
-              href="/logout"
+              href="/auth"
               className="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-black transition-colors"
             >
               <LogOut size={20} className="mr-4" />

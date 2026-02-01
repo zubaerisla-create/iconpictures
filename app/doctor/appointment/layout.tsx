@@ -60,7 +60,7 @@ export default function AppointmentsLayout({ children }: { children: ReactNode }
           <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 font-bold text-xl shadow-md">
             +
           </div>
-          <span className="font-bold text-xl tracking-tight">Medikal</span>
+       
         </div>
 
         {/* Wavy bottom */}

@@ -72,7 +72,7 @@ export default function HospitalPartnerInfo({
 
   return (
     <div className=" flex w-full bg-transparent  items-center justify-center px-4 py-8">
-      <div className="w-full bg-white rounded-2xl border max-w-xl">
+      <div className="w-full bg-white rounded-2xl border border-gray-200 max-w-xl">
         <div className="  rounded-2xl shadow-lg p-8">
           {/* Header */}
           <div className="text-center mb-8">
