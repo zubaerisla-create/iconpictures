@@ -1,3 +1,4 @@
+// app/auth/sign-in/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -7,12 +8,22 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { LoginFormData, loginSchema } from '@/lib/interface/sign-in/sign-in';
 import { ZodError } from 'zod';
+import { useAppDispatch } from '@/lib/store/hooks';
+import { useLoginMutation } from '@/lib/store/slices/authApiSlice';
+import { setCredentials } from '@/lib/store/slices/authSlice';
 
 type UserRole = 'doctor' | 'pharmacy-partner' | 'hospital-partner';
 
 export default function LoginPage() {
     const router = useRouter();
+    const dispatch = useAppDispatch();
     const searchParams = useSearchParams();
+    
+    // RTK Query mutation
+    const [login, { isLoading: isLoginLoading, error: loginError }] = useLoginMutation();
+    
+    // Check if user just verified OTP
+    const verified = searchParams.get('verified');
     
     // Get role from URL query parameter, default to 'doctor'
     const roleFromUrl = searchParams.get('role') as UserRole;
@@ -27,7 +38,15 @@ export default function LoginPage() {
     });
     const [errors, setErrors] = useState<Partial<Record<keyof LoginFormData, string>>>({});
     const [showPassword, setShowPassword] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [apiError, setApiError] = useState<string | null>(null);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+    // Show success message if user just verified
+    useEffect(() => {
+        if (verified === 'true') {
+            setSuccessMessage('Email verified successfully! Please login.');
+        }
+    }, [verified]);
 
     // Update selectedRole when URL changes
     useEffect(() => {
@@ -36,6 +55,36 @@ export default function LoginPage() {
         }
     }, [roleFromUrl]);
 
+    // Handle API errors
+    useEffect(() => {
+        if (loginError) {
+            console.error('Login error details:', loginError);
+            
+            if ('status' in loginError) {
+                if (loginError.status === 'FETCH_ERROR') {
+                    setApiError('Cannot connect to server. Please check your internet connection or try again later.');
+                } else if (loginError.status === 401) {
+                    setApiError('Invalid email or password. Please try again.');
+                } else if (loginError.status === 400) {
+                    const errorData = loginError.data as any;
+                    setApiError(errorData?.message || errorData?.detail || 'Invalid request. Please check your input.');
+                } else if (loginError.status === 403) {
+                    setApiError('You do not have permission to access this resource.');
+                } else if (loginError.status === 404) {
+                    setApiError('Login service not found. Please contact support.');
+                } else if (loginError.status === 500) {
+                    setApiError('Server error. Please try again later.');
+                } else {
+                    setApiError('Login failed. Please try again.');
+                }
+            } else if ('error' in loginError) {
+                setApiError(loginError.error || 'An unexpected error occurred.');
+            } else {
+                setApiError('An unexpected error occurred.');
+            }
+        }
+    }, [loginError]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, type, checked } = e.target;
         setFormData((prev) => ({
@@ -43,28 +92,62 @@ export default function LoginPage() {
             [name]: type === 'checkbox' ? checked : value,
         }));
 
-        // Clear error when user starts typing
         if (errors[name as keyof LoginFormData]) {
             setErrors((prev) => ({ ...prev, [name]: undefined }));
+        }
+        if (apiError) {
+            setApiError(null);
+        }
+        if (successMessage) {
+            setSuccessMessage(null);
         }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
 
         try {
-            // Validate with Zod
             const validatedData = loginSchema.parse(formData);
 
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1000));
+            console.log('Attempting login with:', { email: validatedData.email });
 
-            console.log('Login successful:', validatedData);
-            console.log('Selected Role:', selectedRole);
+            const response = await login({
+                email: validatedData.email,
+                password: validatedData.password,
+            }).unwrap();
 
-            // Navigate to role-specific dashboard based on selected role
-            router.push(`/${selectedRole}`);
+            console.log('Login successful:', response);
+
+            // Store tokens based on remember me preference
+            if (validatedData.rememberMe) {
+                localStorage.setItem('accessToken', response.access);
+                localStorage.setItem('refreshToken', response.refresh);
+            } else {
+                sessionStorage.setItem('accessToken', response.access);
+                sessionStorage.setItem('refreshToken', response.refresh);
+            }
+            
+            // Dispatch setCredentials to update Redux store
+            dispatch(setCredentials({
+                user: response.user,
+                accessToken: response.access,
+                refreshToken: response.refresh,
+            }));
+
+            // Navigate based on user role from API
+            const userRole = response.user.role.toLowerCase();
+            
+            // Map API role to route
+            const roleRoutes: Record<string, string> = {
+                'doctor': '/doctor',
+                'pharmacy': '/pharmacy-partner',
+                'hospital': '/hospital-partner',
+                'patient': '/patient',
+            };
+            
+            const route = roleRoutes[userRole] || `/${selectedRole}`;
+            router.push(route);
+            
         } catch (error: unknown) {
             if (error instanceof ZodError) {
                 const formattedErrors: Partial<Record<keyof LoginFormData, string>> = {};
@@ -74,12 +157,7 @@ export default function LoginPage() {
                     }
                 });
                 setErrors(formattedErrors);
-            } else {
-                console.error('Login error:', error);
-                // Handle other types of errors if needed
             }
-        } finally {
-            setIsLoading(false);
         }
     };
 
@@ -89,7 +167,6 @@ export default function LoginPage() {
 
     const handleRoleChange = (role: UserRole) => {
         setSelectedRole(role);
-        // Update URL with selected role without navigating
         const params = new URLSearchParams(searchParams.toString());
         params.set('role', role);
         router.push(`?${params.toString()}`, { scroll: false });
@@ -110,25 +187,41 @@ export default function LoginPage() {
                         <h1 className="text-2xl font-bold text-gray-900">Login</h1>
                     </div>
 
+                    {/* Success Message */}
+                    {successMessage && (
+                        <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                            <p className="text-sm text-green-600">{successMessage}</p>
+                        </div>
+                    )}
+
+                    {/* API Error Message */}
+                    {apiError && (
+                        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                            <p className="text-sm text-red-600">{apiError}</p>
+                        </div>
+                    )}
+
                     {/* Role Selection Buttons */}
                     <div className="flex gap-2 mb-6">
                         {roleButtons.map((role) => {
                             const Icon = role.icon;
                             const isSelected = selectedRole === role.value;
                             return (
-                                <div
+                                <button
                                     key={role.value}
+                                    type="button"
                                     onClick={() => handleRoleChange(role.value)}
                                     className={`
-                                        flex-1 flex flex-row w-fit items-center py-0 px-2 rounded-full cursor-pointer transition-all duration-200
+                                        flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-full cursor-pointer transition-all duration-200 text-xs font-medium
                                         ${isSelected
-                                            ? 'border-[#0078D4] bg-[#0078D4]/10 text-[#0078D4]'
-                                            : 'border-gray-200 bg-white text-gray-600 hover:border-[#0078D4]/50 hover:bg-[#0078D4]/5'
+                                            ? 'bg-[#0078D4] text-white'
+                                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                         }
                                     `}
                                 >
-                                    <span className="text-xs font-medium">{role.label}</span>
-                                </div>
+                                    <Icon className="w-4 h-4" />
+                                    <span>{role.label}</span>
+                                </button>
                             );
                         })}
                     </div>
@@ -210,9 +303,9 @@ export default function LoginPage() {
                             variant="primary"
                             size="lg"
                             className="w-full"
-                            disabled={isLoading}
+                            disabled={isLoginLoading}
                         >
-                            {isLoading ? 'Logging in...' : `Login as ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1).replace('-partner', '')}`}
+                            {isLoginLoading ? 'Logging in...' : `Login as ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1).replace('-partner', '')}`}
                         </Button>
                     </form>
 
@@ -220,7 +313,7 @@ export default function LoginPage() {
                     <p className="text-center text-sm text-gray-600 mt-6">
                         Don't have an account?{' '}
                         <button
-                            onClick={() => router.push('/auth')}
+                            onClick={() => router.push('/auth/sign-up/doctor')}
                             className="text-[#0078D4] font-medium hover:underline"
                         >
                             Sign up here

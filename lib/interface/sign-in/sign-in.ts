@@ -13,4 +13,10 @@ export const loginSchema = z.object({
   rememberMe: z.boolean().optional(),
 });
 
+export const signUpSchema = z.object({
+  email: z
+  .string()
+  .min(1, 'email is required')
+})
+
 export type LoginFormData = z.infer<typeof loginSchema>;

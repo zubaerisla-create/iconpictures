@@ -14,16 +14,26 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
-      // ── Add this block ──
       {
         protocol: 'https',
         hostname: 'shorturl.at',
         port: '',
         pathname: '/**',
       },
-      // Optional: also allow the final redirected domain if you know it
-      // (e.g. if it redirects to imgur, unsplash, etc.)
     ],
+  },
+  // Fix the rewrite configuration
+  async rewrites() {
+    return [
+      {
+        source: '/api/auth/:path*',
+        destination: 'https://api.mymedpal.wasikahmed.com/api/auth/:path*',
+      },
+      {
+        source: '/api/:path*',
+        destination: 'https://api.mymedpal.wasikahmed.com/api/:path*',
+      },
+    ];
   },
 };
 

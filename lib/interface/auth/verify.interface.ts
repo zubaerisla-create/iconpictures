@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const otpVerificationSchema = z.object({
     otp: z
         .string()
-        .length(5, 'OTP must be exactly 5 digits')
+        .length(6, 'OTP must be exactly 6 digits')
         .regex(/^\d+$/, 'OTP must contain only numbers'),
 });
 
