@@ -5,6 +5,7 @@ interface User {
   id: string;
   email: string;
   role: string;
+  full_name?:string;
   // Add other user fields as needed
 }
 

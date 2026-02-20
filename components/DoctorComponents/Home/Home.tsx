@@ -6,9 +6,34 @@ import Image from "next/image";
 import StatCard from "./Overview/OverviewCard";
 import AppointmentCard from "./AppointmentCard/AppointmentCard";
 import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/store/store"; // Adjust this import path based on your store setup
 
 export default function Home() {
   const router = useRouter();
+  
+  // Get user from Redux store
+  const user = useSelector((state: RootState) => state.auth.user);
+  
+  // Extract first name or full name
+  const getDisplayName = () => {
+    if (!user) return "Guest";
+    
+    // If you have full_name in user object
+    if (user.full_name) {
+      // Get first name only (split by space and take first part)
+      const firstName = user.full_name.split(' ')[0];
+      return firstName;
+    }
+    
+    // Fallback to email username part
+    if (user.email) {
+      return user.email.split('@')[0];
+    }
+    
+    return "Doctor";
+  };
+
   return (
     <div className="min-h-screen bg-gray-50/50">
       {/* Fixed Header with proper z-index and padding */}
@@ -53,7 +78,7 @@ export default function Home() {
                 </h1>
                 
                 <p className="text-xl text-[#3D9C19] md:text-2xl mt-1 animate-fade-in-up animation-delay-200">
-                  Mr. Aligato
+                  {getDisplayName()}
                 </p>
                 
                 <p className="text-black/40 animate-fade-in-up animation-delay-400">
@@ -135,7 +160,7 @@ export default function Home() {
       {/* Today's Appointments */}
       <div className="mt-10 px-4 md:px-8 lg:px-12">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-gray-800">Today's Appointment</h2>
+          <h2 className="text-xl font-bold text-gray-800">Today Appointment</h2>
           <button className="text-teal-600 hover:text-teal-800 font-medium text-sm flex items-center gap-1">
             View all →
           </button>
