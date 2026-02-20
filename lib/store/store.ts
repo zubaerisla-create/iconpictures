@@ -10,6 +10,8 @@ import doctorSignupReducer from './slices/doctorSignupSlice';
 import { authApi } from './slices/authApiSlice';
 import { doctorApi } from './slices/doctorApiSlice';
 import { userApi } from './slices/userApiSlice'; // Add this
+import { availabilityApi } from './slices/availabilityApiSlice';
+
 
 const persistConfig = {
   key: 'root',
@@ -23,6 +25,7 @@ const rootReducer = combineReducers({
   [authApi.reducerPath]: authApi.reducer,
   [doctorApi.reducerPath]: doctorApi.reducer,
   [userApi.reducerPath]: userApi.reducer, // Add this
+  [availabilityApi.reducerPath] : availabilityApi.reducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -34,7 +37,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }).concat(authApi.middleware, doctorApi.middleware, userApi.middleware), // Add userApi middleware
+    }).concat(authApi.middleware, doctorApi.middleware, userApi.middleware, availabilityApi.middleware), // Add userApi middleware
 });
 
 setupListeners(store.dispatch);
