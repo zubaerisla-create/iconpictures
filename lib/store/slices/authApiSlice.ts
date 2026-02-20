@@ -40,9 +40,18 @@ export const authApi = createApi({
     // OTP Verification
     verifyOTP: builder.mutation({
       query: ({ email, otp }) => ({
-        url: '/api/users/register/verify-otp/',
+        url: '/api/users/auth/verify-otp/',
         method: 'POST',
         body: { email, otp },
+      }),
+    }),
+    
+    // Resend OTP
+    resendOTP: builder.mutation({
+      query: ({ email }) => ({
+        url: '/api/users/auth/resend-otp/',
+        method: 'POST',
+        body: { email },
       }),
     }),
     
@@ -54,11 +63,22 @@ export const authApi = createApi({
         body: credentials,
       }),
     }),
+
+    // Password Reset
+    resetPassword: builder.mutation({
+      query: ({ email, otp, new_password }) => ({
+        url: '/api/users/password/reset/',
+        method: 'POST',
+        body: { email, otp, new_password },
+      }),
+    }),
   }),
 });
 
 export const { 
   useRegisterDoctorMutation, 
   useVerifyOTPMutation, 
-  useLoginMutation 
+  useResendOTPMutation,
+  useLoginMutation,
+  useResetPasswordMutation, // Add this
 } = authApi;

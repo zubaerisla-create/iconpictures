@@ -17,6 +17,7 @@ export default function VideoCallPage() {
   const [notesType, setNotesType] = useState("");
   const [hiddenNotes, setHiddenNotes] = useState("");
 
+
   const handleEndCall = () => {
     router.back();
   };

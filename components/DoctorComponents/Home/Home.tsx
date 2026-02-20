@@ -1,5 +1,5 @@
 "use client"
-import { BadgeIcon, Balloon, BellIcon, CalendarDays, DollarSign, MessageSquare, Star, StarIcon, User, UserPen, Users } from "lucide-react";
+import { BadgeIcon, Balloon, BellIcon, CalendarDays, CheckCircle, DollarSign, MessageSquare, Star, StarIcon, User, UserPen, Users } from "lucide-react";
 import BannerImage from '@/public/images/bannerImage.png';
 import logo from '@/public/logo.png';
 import Image from "next/image";
@@ -7,13 +7,26 @@ import StatCard from "./Overview/OverviewCard";
 import AppointmentCard from "./AppointmentCard/AppointmentCard";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { RootState } from "@/lib/store/store"; // Adjust this import path based on your store setup
+import { RootState } from "@/lib/store/store";
+import { useGetDoctorProfileQuery } from "@/lib/store/slices/doctorApiSlice";
+import { useEffect, useState, useMemo } from "react";
 
 export default function Home() {
   const router = useRouter();
   
   // Get user from Redux store
   const user = useSelector((state: RootState) => state.auth.user);
+  const accessToken = useSelector((state: RootState) => state.auth.accessToken);
+  
+  // Fetch doctor profile to check if profile is complete
+  const { data: profileData, isLoading: isLoadingProfile } = useGetDoctorProfileQuery(undefined, {
+    skip: !accessToken, // Skip if no access token
+  });
+  
+  // Use useMemo instead of useState + useEffect to avoid cascading renders
+  const isProfileComplete = useMemo(() => {
+    return profileData?.is_profile_info_complete || false;
+  }, [profileData]);
   
   // Extract first name or full name
   const getDisplayName = () => {
@@ -33,6 +46,18 @@ export default function Home() {
     
     return "Doctor";
   };
+
+  // Show loading state while fetching profile
+  if (isLoadingProfile) {
+    return (
+      <div className="min-h-screen bg-gray-50/50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50/50">
@@ -86,39 +111,82 @@ export default function Home() {
                 </p>
               </div>
               
-              {/* Pending Registration Card */}
-              <div className="flex w-full flex-col sm:flex-row items-start sm:items-center gap-4 border border-[#3D9C19] p-4 sm:p-6 rounded-xl justify-between
+              {/* Profile Status Card - Conditional rendering based on is_profile_info_complete */}
+              {isProfileComplete ? (
+                // Profile Complete Card
+                <div className="flex w-full flex-col sm:flex-row items-start sm:items-center gap-4 border border-green-500 p-4 sm:p-6 rounded-xl justify-between
+                              transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl
+                              animate-fade-in-up animation-delay-600 group cursor-pointer
+                              hover:border-green-600 hover:bg-green-50/30 mt-4">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center flex-row gap-2">
+                      <p className="text-lg sm:text-xl font-semibold text-black transition-colors duration-300 group-hover:text-green-600">
+                        Profile Completed
+                      </p>
+                      <div className="animate-bounce">
+                        <CheckCircle 
+                          size={20} 
+                          color="#10B981" 
+                          className="transform transition-all duration-500 group-hover:scale-125" 
+                        />
+                      </div>
+                    </div>
+                    <p className="text-black/45 transition-colors duration-300 group-hover:text-black/60 text-sm sm:text-base">
+                      Your profile is complete. You can now start consultations.
+                    </p>
+                  </div>
+                  
+                  <div className="w-full sm:w-auto mt-2 sm:mt-0">
+                    <button 
+                      onClick={()=>router.push("/doctor/custom-feature/edit-profile")} 
+                      className="border-2 border-green-500 flex gap-2 w-full sm:w-auto justify-center flex-row items-center text-green-600 px-4 py-2 rounded
+                                 transform transition-all duration-300 
+                                 hover:bg-green-500 hover:text-white hover:shadow-lg
+                                 active:scale-95 text-sm sm:text-base"
+                    >
+                      <UserPen className="transform transition-transform duration-300 group-hover:rotate-12" size={18} />
+                      Edit Profile
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                // Pending Registration Card (shown when profile is not complete)
+                <div className="flex w-full flex-col sm:flex-row items-start sm:items-center gap-4 border border-[#3D9C19] p-4 sm:p-6 rounded-xl justify-between
                               transform transition-all duration-300 hover:scale-[1.02] hover:shadow-xl
                               animate-fade-in-up animation-delay-600 group cursor-pointer
                               hover:border-[#2d7a13] hover:bg-green-50/30 mt-4">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center flex-row gap-2">
-                    <p className="text-lg sm:text-xl font-semibold text-black transition-colors duration-300 group-hover:text-[#2d7a13]">
-                      Pending Registration
-                    </p>
-                    <div className="animate-pulse">
-                      <StarIcon 
-                        size={18} 
-                        color="#D56D10" 
-                        className="transform transition-all duration-500 group-hover:rotate-180 group-hover:scale-125" 
-                      />
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center flex-row gap-2">
+                      <p className="text-lg sm:text-xl font-semibold text-black transition-colors duration-300 group-hover:text-[#2d7a13]">
+                        Pending Registration
+                      </p>
+                      <div className="animate-pulse">
+                        <StarIcon 
+                          size={18} 
+                          color="#D56D10" 
+                          className="transform transition-all duration-500 group-hover:rotate-180 group-hover:scale-125" 
+                        />
+                      </div>
                     </div>
+                    <p className="text-black/45 transition-colors duration-300 group-hover:text-black/60 text-sm sm:text-base">
+                      Please complete your Profile to start Consultation
+                    </p>
                   </div>
-                  <p className="text-black/45 transition-colors duration-300 group-hover:text-black/60 text-sm sm:text-base">
-                    Please complete your Profile to start Consultation
-                  </p>
+                  
+                  <div className="w-full sm:w-auto mt-2 sm:mt-0">
+                    <button 
+                      onClick={()=>router.push("/doctor/custom-feature/edit-profile")} 
+                      className="border flex gap-2 w-full sm:w-auto justify-center flex-row items-center text-[#D56D10] px-4 py-2 rounded
+                                 transform transition-all duration-300 
+                                 hover:bg-[#D56D10] hover:text-white hover:shadow-lg
+                                 active:scale-95 text-sm sm:text-base"
+                    >
+                      <UserPen className="transform transition-transform duration-300 group-hover:rotate-12" size={18} />
+                      Add Your Details
+                    </button>
+                  </div>
                 </div>
-                
-                <div className="w-full sm:w-auto mt-2 sm:mt-0">
-                  <button onClick={()=>router.push("/doctor/custom-feature/edit-profile")} className="border flex gap-2 w-full sm:w-auto justify-center flex-row items-center text-[#D56D10] px-4 py-2 rounded
-                                     transform transition-all duration-300 
-                                     hover:bg-[#D56D10] hover:text-white hover:shadow-lg
-                                     active:scale-95 text-sm sm:text-base">
-                    <UserPen className="transform transition-transform duration-300 group-hover:rotate-12" size={18} />
-                    Add Your Details
-                  </button>
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Doctor Image */}

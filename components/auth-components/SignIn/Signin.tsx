@@ -1,7 +1,6 @@
-// app/auth/sign-in/page.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, startTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Mail, Lock, Stethoscope, Pill, Building2 } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
@@ -18,19 +17,21 @@ export default function LoginPage() {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const searchParams = useSearchParams();
-    
-    // RTK Query mutation
+
     const [login, { isLoading: isLoginLoading, error: loginError }] = useLoginMutation();
-    
-    // Check if user just verified OTP
+
     const verified = searchParams.get('verified');
-    
-    // Get role from URL query parameter, default to 'doctor'
+
     const roleFromUrl = searchParams.get('role') as UserRole;
     const validRoles: UserRole[] = ['doctor', 'pharmacy-partner', 'hospital-partner'];
+
+    // Derive directly from URL — no useEffect needed
     const defaultRole = validRoles.includes(roleFromUrl) ? roleFromUrl : 'doctor';
-    
     const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole);
+
+    // Derive success message directly — no useEffect needed
+    const verifiedSuccessMessage = verified === 'true' ? 'Email verified successfully! Please login.' : null;
+
     const [formData, setFormData] = useState<LoginFormData>({
         email: '',
         password: '',
@@ -41,47 +42,35 @@ export default function LoginPage() {
     const [apiError, setApiError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-    // Show success message if user just verified
-    useEffect(() => {
-        if (verified === 'true') {
-            setSuccessMessage('Email verified successfully! Please login.');
-        }
-    }, [verified]);
-
-    // Update selectedRole when URL changes
-    useEffect(() => {
-        if (roleFromUrl && validRoles.includes(roleFromUrl)) {
-            setSelectedRole(roleFromUrl);
-        }
-    }, [roleFromUrl]);
-
-    // Handle API errors
+    // Handle API errors — wrapped in startTransition to avoid synchronous setState warning
     useEffect(() => {
         if (loginError) {
             console.error('Login error details:', loginError);
-            
-            if ('status' in loginError) {
-                if (loginError.status === 'FETCH_ERROR') {
-                    setApiError('Cannot connect to server. Please check your internet connection or try again later.');
-                } else if (loginError.status === 401) {
-                    setApiError('Invalid email or password. Please try again.');
-                } else if (loginError.status === 400) {
-                    const errorData = loginError.data as any;
-                    setApiError(errorData?.message || errorData?.detail || 'Invalid request. Please check your input.');
-                } else if (loginError.status === 403) {
-                    setApiError('You do not have permission to access this resource.');
-                } else if (loginError.status === 404) {
-                    setApiError('Login service not found. Please contact support.');
-                } else if (loginError.status === 500) {
-                    setApiError('Server error. Please try again later.');
+
+            startTransition(() => {
+                if ('status' in loginError) {
+                    if (loginError.status === 'FETCH_ERROR') {
+                        setApiError('Cannot connect to server. Please check your internet connection or try again later.');
+                    } else if (loginError.status === 401) {
+                        setApiError('Invalid email or password. Please try again.');
+                    } else if (loginError.status === 400) {
+                        const errorData = loginError.data as { message?: string; detail?: string };
+                        setApiError(errorData?.message || errorData?.detail || 'Invalid request. Please check your input.');
+                    } else if (loginError.status === 403) {
+                        setApiError('You do not have permission to access this resource.');
+                    } else if (loginError.status === 404) {
+                        setApiError('Login service not found. Please contact support.');
+                    } else if (loginError.status === 500) {
+                        setApiError('Server error. Please try again later.');
+                    } else {
+                        setApiError('Login failed. Please try again.');
+                    }
+                } else if ('error' in loginError) {
+                    setApiError((loginError as { error: string }).error || 'An unexpected error occurred.');
                 } else {
-                    setApiError('Login failed. Please try again.');
+                    setApiError('An unexpected error occurred.');
                 }
-            } else if ('error' in loginError) {
-                setApiError(loginError.error || 'An unexpected error occurred.');
-            } else {
-                setApiError('An unexpected error occurred.');
-            }
+            });
         }
     }, [loginError]);
 
@@ -95,12 +84,8 @@ export default function LoginPage() {
         if (errors[name as keyof LoginFormData]) {
             setErrors((prev) => ({ ...prev, [name]: undefined }));
         }
-        if (apiError) {
-            setApiError(null);
-        }
-        if (successMessage) {
-            setSuccessMessage(null);
-        }
+        if (apiError) setApiError(null);
+        if (successMessage) setSuccessMessage(null);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -109,16 +94,11 @@ export default function LoginPage() {
         try {
             const validatedData = loginSchema.parse(formData);
 
-            console.log('Attempting login with:', { email: validatedData.email });
-
             const response = await login({
                 email: validatedData.email,
                 password: validatedData.password,
             }).unwrap();
 
-            console.log('Login successful:', response);
-
-            // Store tokens based on remember me preference
             if (validatedData.rememberMe) {
                 localStorage.setItem('accessToken', response.access);
                 localStorage.setItem('refreshToken', response.refresh);
@@ -126,34 +106,36 @@ export default function LoginPage() {
                 sessionStorage.setItem('accessToken', response.access);
                 sessionStorage.setItem('refreshToken', response.refresh);
             }
-            
-            // Dispatch setCredentials to update Redux store
+
             dispatch(setCredentials({
-                user: response.user,
+                user: {
+                    id: response.user?.id || '',
+                    email: validatedData.email,
+                    role: response.user?.role || selectedRole,
+                    full_name: response.user?.full_name || '',
+                },
                 accessToken: response.access,
                 refreshToken: response.refresh,
             }));
 
-            // Navigate based on user role from API
-            const userRole = response.user.role.toLowerCase();
-            
-            // Map API role to route
+            const userRole = response.user?.role?.toLowerCase() || selectedRole;
+
             const roleRoutes: Record<string, string> = {
                 'doctor': '/doctor',
                 'pharmacy': '/pharmacy-partner',
                 'hospital': '/hospital-partner',
                 'patient': '/patient',
             };
-            
+
             const route = roleRoutes[userRole] || `/${selectedRole}`;
             router.push(route);
-            
+
         } catch (error: unknown) {
             if (error instanceof ZodError) {
                 const formattedErrors: Partial<Record<keyof LoginFormData, string>> = {};
-                error.errors.forEach((err) => {
-                    if (err.path[0]) {
-                        formattedErrors[err.path[0] as keyof LoginFormData] = err.message;
+                error.issues.forEach((issues) => {
+                    if (issues.path[0]) {
+                        formattedErrors[issues.path[0] as keyof LoginFormData] = issues.message;
                     }
                 });
                 setErrors(formattedErrors);
@@ -162,7 +144,7 @@ export default function LoginPage() {
     };
 
     const handleForgotPassword = () => {
-        router.push('/auth/forgot-password');
+router.push('/auth/forgot-password/forgot-email');
     };
 
     const handleRoleChange = (role: UserRole) => {
@@ -178,6 +160,9 @@ export default function LoginPage() {
         { value: 'hospital-partner' as UserRole, label: 'Hospital', icon: Building2 },
     ];
 
+    // Use derived message or local state message
+    const displaySuccessMessage = verifiedSuccessMessage || successMessage;
+
     return (
         <div className="min-h-screen flex items-center justify-center px-4 py-8">
             <div className="w-full max-w-md">
@@ -188,9 +173,9 @@ export default function LoginPage() {
                     </div>
 
                     {/* Success Message */}
-                    {successMessage && (
+                    {displaySuccessMessage && (
                         <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                            <p className="text-sm text-green-600">{successMessage}</p>
+                            <p className="text-sm text-green-600">{displaySuccessMessage}</p>
                         </div>
                     )}
 
@@ -264,11 +249,7 @@ export default function LoginPage() {
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute right-3 top-3.5 text-gray-500 hover:text-gray-700"
                                 >
-                                    {showPassword ? (
-                                        <EyeOff className="w-5 h-5" />
-                                    ) : (
-                                        <Eye className="w-5 h-5" />
-                                    )}
+                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                 </button>
                             </div>
                         </div>
@@ -311,9 +292,9 @@ export default function LoginPage() {
 
                     {/* Sign Up Link */}
                     <p className="text-center text-sm text-gray-600 mt-6">
-                        Don't have an account?{' '}
+                        Do not have an account?{' '}
                         <button
-                            onClick={() => router.push('/auth/sign-up/doctor')}
+                            onClick={() => router.push('/auth')}
                             className="text-[#0078D4] font-medium hover:underline"
                         >
                             Sign up here

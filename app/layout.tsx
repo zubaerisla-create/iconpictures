@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { NavigationProvider } from "./contexts/NavigationContext";
 import { Providers } from "@/lib/store/provider"; // Make sure this path is correct
+import { UserProvider } from "@/components/DoctorComponents/UserProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,7 +34,9 @@ export default function RootLayout({
         {/* Add Redux Provider here */}
         <Providers>
           <NavigationProvider>
-            {children}
+            <UserProvider>
+              {children}
+            </UserProvider>
           </NavigationProvider>
         </Providers>
       </body>

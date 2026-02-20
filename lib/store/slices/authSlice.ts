@@ -1,12 +1,13 @@
-// In your authSlice.ts
+// lib/store/slices/authSlice.ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface User {
   id: string;
   email: string;
   role: string;
-  full_name?:string;
-  // Add other user fields as needed
+  full_name?: string;
+  phone_number?: string | null;
+  is_user_info_complete?: boolean;
 }
 
 interface AuthState {
@@ -40,6 +41,14 @@ const authSlice = createSlice({
       state.accessToken = accessToken;
       state.refreshToken = refreshToken;
       state.isAuthenticated = true;
+      
+      console.log('User stored in Redux:', user);
+    },
+    updateUser: (state, action: PayloadAction<Partial<User>>) => {
+      if (state.user) {
+        state.user = { ...state.user, ...action.payload };
+        console.log('User updated in Redux:', state.user);
+      }
     },
     logout: (state) => {
       state.user = null;
@@ -47,7 +56,6 @@ const authSlice = createSlice({
       state.refreshToken = null;
       state.isAuthenticated = false;
       
-      // Clear tokens from storage
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       sessionStorage.removeItem('accessToken');
@@ -56,5 +64,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, updateUser, logout } = authSlice.actions;
 export default authSlice.reducer;
