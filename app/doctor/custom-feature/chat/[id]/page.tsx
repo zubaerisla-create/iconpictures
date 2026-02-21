@@ -1,134 +1,164 @@
+// app/doctor/custom-feature/chat/[id]/page.tsx
 "use client";
 
 import { ArrowLeft, Camera, Send } from "lucide-react";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useAppSelector } from "@/lib/store/hooks";
+import { useGetConsultationQuery, useGetOrCreateChatQuery, useListChatMessagesQuery, useSendMessageMutation } from "@/lib/store/slices/consultationsApiSlice";
 
-// Define the appointment data
-const appointmentsData = [
-  {
-    id: "1",
+// Mock data for fallback
+const mockPatientData = {
+  "1": {
     name: "David Smith",
     age: 15,
-    time: "11:00 AM",
-    type: "Audio call",
-    reason: "Regular Checkup, Blood Pressure",
-    urgent: true,
     photoUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
   },
-  {
-    id: "2",
+  "2": {
     name: "John Doe",
-    age: 15,
-    time: "11:00 AM",
-    type: "Audio call",
-    reason: "Regular Checkup, Blood Pressure",
-    urgent: true,
+    age: 32,
     photoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+  },
+};
+
+// Mock messages for fallback
+const mockMessages = [
+  {
+    id: 1,
+    sender: "doctor",
+    text: "Hello, how can I help you?",
+    time: "10:30 AM",
+  },
+  {
+    id: 2,
+    sender: "patient",
+    text: "Hi Doctor, I've had a fever for the last 3 days.",
+    time: "10:31 AM",
+  },
+  {
+    id: 3,
+    sender: "patient",
+    text: "Can you suggest some medicine?",
+    time: "10:31 AM",
+  },
+  {
+    id: 4,
+    sender: "doctor",
+    text: "You can take paracetamol 500mg every 6 hours.",
+    time: "10:32 AM",
   },
 ];
 
 export default function ChatPage() {
   const [message, setMessage] = useState("");
-  const [patient, setPatient] = useState<any>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [messages, setMessages] = useState<any[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const params = useParams();
   const router = useRouter();
   const appointmentId = params.id as string;
+  const { user } = useAppSelector((state) => state.auth);
 
+  // Fetch consultation details
+  const { data: consultation, isLoading: isLoadingConsultation } = useGetConsultationQuery(appointmentId, {
+    skip: !appointmentId,
+  });
+
+  // Get or create chat conversation
+  const { data: chatConversation, isLoading: isLoadingChat } = useGetOrCreateChatQuery(appointmentId, {
+    skip: !appointmentId,
+  });
+
+  // List chat messages
+  const { data: chatMessages, isLoading: isLoadingMessages, refetch: refetchMessages } = useListChatMessagesQuery(
+    chatConversation?.id || '',
+    { skip: !chatConversation?.id, pollingInterval: 3000 } // Poll every 3 seconds for new messages
+  );
+
+  // Send message mutation
+  const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
+
+  // Update messages when API data changes
   useEffect(() => {
-    const foundPatient = appointmentsData.find(appt => appt.id === appointmentId);
-    setPatient(foundPatient || appointmentsData[0]);
-  }, [appointmentId]);
+    if (chatMessages && chatMessages.length > 0) {
+      const formattedMessages = chatMessages.map((msg: any) => ({
+        id: msg.id,
+        sender: msg.sender === user?.id ? 'doctor' : 'patient',
+        text: msg.content,
+        time: new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      }));
+      setMessages(formattedMessages);
+    } else {
+      // Use mock messages for demo
+      setMessages(mockMessages);
+    }
+  }, [chatMessages, user]);
 
+  // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+  }, [messages]);
 
   const handleBack = () => {
     router.back();
   };
 
-  const messages = [
-    {
-      id: 1,
-      sender: "doctor",
-      text: "Hello Bend",
-      time: "just now",
-    },
-    {
-      id: 2,
-      sender: "patient",
-      text: "Hi David villa",
-      time: "just now",
-    },
-    {
-      id: 3,
-      sender: "patient",
-      text: "I've had a fever for the last 3 days.",
-      time: "1 min ago",
-    },
-    {
-      id: 4,
-      sender: "patient",
-      text: "Can you suggest some medicine for me?",
-      time: "1 min ago",
-    },
-    {
-      id: 5,
-      sender: "doctor",
-      text: "Yes, sure.",
-      time: "just now",
-    },
-    {
-      id: 6,
-      sender: "doctor",
-      text: "You can take paracetamol/ibuprofen",
-      time: "just now",
-    },
-    {
-      id: 7,
-      sender: "patient",
-      text: "Okay Bend, thank you so much",
-      time: "just now",
-    },
-    {
-      id: 8,
-      sender: "doctor",
-      text: "You are most welcome",
-      time: "just now",
-    },
-    {
-      id: 9,
-      sender: "doctor",
-      text: "Here is your prescription",
-      time: "just now",
-    },
-    {
-      id: 10,
-      sender: "doctor",
-      isPrescription: true,
-      prescription: [
-        "Ibuprofen 100mg – 1 tab every 8 hrs for 3 days",
-        "P-Alaxin 500mg – 1 tab every 2 hrs for 3 days",
-        "Mixagrip 500mg – 1 tab every 8 hrs for 3 days",
-      ],
-      time: "just now",
-    },
-  ];
-
-  const handleSendMessage = () => {
-    if (message.trim()) {
-      console.log("Sending message:", message);
-      setMessage("");
-      setIsTyping(true);
-      setTimeout(() => setIsTyping(false), 2000);
+  const handleSendMessage = async () => {
+    if (message.trim() && chatConversation?.id) {
+      try {
+        // Optimistically add message
+        const tempId = Date.now();
+        setMessages(prev => [...prev, {
+          id: tempId,
+          sender: 'doctor',
+          text: message,
+          time: 'just now',
+        }]);
+        
+        // Send to API
+        await sendMessage({
+          conversationId: chatConversation.id,
+          content: message,
+        }).unwrap();
+        
+        setMessage("");
+        
+        // Simulate patient typing and response (for demo)
+        setIsTyping(true);
+        setTimeout(() => {
+          setIsTyping(false);
+          // Add mock response
+          setMessages(prev => [...prev, {
+            id: Date.now() + 1,
+            sender: 'patient',
+            text: "Thank you doctor!",
+            time: 'just now',
+          }]);
+        }, 2000);
+        
+      } catch (error) {
+        console.error("Failed to send message:", error);
+      }
     }
   };
 
-  if (!patient) {
+  // Get patient info
+  const getPatientInfo = () => {
+    if (consultation) {
+      return {
+        name: consultation.patient_name,
+        photoUrl: mockPatientData[appointmentId as keyof typeof mockPatientData]?.photoUrl || 
+                  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
+      };
+    }
+    return mockPatientData[appointmentId as keyof typeof mockPatientData] || mockPatientData["1"];
+  };
+
+  const patient = getPatientInfo();
+  const isLoading = isLoadingConsultation || isLoadingChat || isLoadingMessages;
+
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
@@ -175,7 +205,7 @@ export default function ChatPage() {
             </div>
             
             <div className="animate-fade-in-left animation-delay-100">
-              <h2 className="font-semibold text-gray-900 text-sm">Mr. Bend</h2>
+              <h2 className="font-semibold text-gray-900 text-sm">{patient.name}</h2>
               <div className="flex items-center gap-1.5 text-xs">
                 <div className="flex items-center gap-1">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
@@ -213,49 +243,20 @@ export default function ChatPage() {
               )}
 
               {/* Message bubble */}
-              {msg.isPrescription ? (
-                <div className="bg-white rounded-2xl shadow-md overflow-hidden border border-blue-100
-                              transform transition-all duration-300 hover:shadow-xl hover:scale-[1.02]
-                              animate-scale-in group">
-                  <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-2.5
-                                flex items-center gap-2">
-                    <span className="text-lg transform transition-transform duration-300 group-hover:scale-110">📋</span>
-                    <p className="font-medium text-sm">Here is your prescription</p>
-                  </div>
-                  <div className="p-4 space-y-2.5">
-                    {msg.prescription?.map((item, idx) => (
-                      <div 
-                        key={idx} 
-                        className="flex items-start gap-2 p-2 rounded-lg
-                                 hover:bg-blue-50 transition-colors duration-200
-                                 animate-fade-in-left"
-                        style={{ animationDelay: `${idx * 100}ms` }}
-                      >
-                        <span className="flex-shrink-0 w-5 h-5 bg-blue-500 text-white 
-                                       rounded-full flex items-center justify-center text-xs font-bold">
-                          {idx + 1}
-                        </span>
-                        <p className="text-sm text-gray-700 leading-relaxed">{item}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div
-                  className={`px-4 py-2.5 rounded-2xl shadow-sm
-                            transform transition-all duration-300 hover:shadow-md hover:scale-[1.02]
-                            ${
-                              msg.sender === "patient"
-                                ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-br-sm"
-                                : "bg-white text-gray-800 rounded-bl-sm border border-gray-200"
-                            }`}
-                >
-                  <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.text}</p>
-                  <p className={`text-[10px] mt-1 ${msg.sender === "patient" ? "text-blue-100" : "text-gray-400"}`}>
-                    {msg.time}
-                  </p>
-                </div>
-              )}
+              <div
+                className={`px-4 py-2.5 rounded-2xl shadow-sm
+                          transform transition-all duration-300 hover:shadow-md hover:scale-[1.02]
+                          ${
+                            msg.sender === "patient"
+                              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-br-sm"
+                              : "bg-white text-gray-800 rounded-bl-sm border border-gray-200"
+                          }`}
+              >
+                <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.text}</p>
+                <p className={`text-[10px] mt-1 ${msg.sender === "patient" ? "text-blue-100" : "text-gray-400"}`}>
+                  {msg.time}
+                </p>
+              </div>
             </div>
           </div>
         ))}
@@ -313,21 +314,19 @@ export default function ChatPage() {
 
           <button 
             onClick={handleSendMessage}
+            disabled={!message.trim() || isSending}
             className={`p-2.5 rounded-full transition-all duration-300
                      transform hover:scale-110 active:scale-95
                      ${message.trim() 
                        ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-md hover:shadow-lg' 
                        : 'bg-gray-200 cursor-not-allowed'
                      }`}
-            disabled={!message.trim()}
           >
             <Send size={18} className={`transform transition-all duration-300
                                       ${message.trim() ? 'text-white translate-x-0' : 'text-gray-400 -translate-x-0.5'}`} />
           </button>
         </div>
       </footer>
-
-    
     </div>
   );
 }
