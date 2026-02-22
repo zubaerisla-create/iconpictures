@@ -29,6 +29,35 @@ export interface CallActionRequest {
   channel_name: string;
 }
 
+// Chat related interfaces
+export interface Participant {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  consultation_id: string;
+  participants: Participant[];
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  last_message: string | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversation: string;
+  sender: string;
+  sender_email: string;
+  content: string;
+  attachment: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
 export const consultationsApi = createApi({
   reducerPath: 'consultationsApi',
   baseQuery: fetchBaseQuery({
@@ -42,7 +71,7 @@ export const consultationsApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Consultations'],
+  tagTypes: ['Consultations', 'Chat', 'Messages'],
   endpoints: (builder) => ({
     // List all consultations with filters
     listConsultations: builder.query<Consultation[], { status?: string }>({
@@ -52,18 +81,14 @@ export const consultationsApi = createApi({
         
         return `/api/consultations/list/?${queryParams.toString()}`;
       },
-      // The API returns an array directly, not a paginated response
       transformResponse: (response: any) => {
         console.log('Raw API response:', response);
-        // If response is an array, return it directly
         if (Array.isArray(response)) {
           return response;
         }
-        // If response has a results property (paginated), return results
         if (response && response.results) {
           return response.results;
         }
-        // Otherwise return empty array
         return [];
       },
       providesTags: (result) => {
@@ -122,6 +147,18 @@ export const consultationsApi = createApi({
         body,
       }),
     }),
+
+    // Get or create chat for consultation
+    getOrCreateChat: builder.query<ChatConversation, string>({
+      query: (consultationId) => `/api/communication/consultations/${consultationId}/chat/`,
+      providesTags: (result, error, consultationId) => [{ type: 'Chat', id: consultationId }],
+    }),
+
+    // List chat messages
+    listChatMessages: builder.query<ChatMessage[], string>({
+      query: (conversationId) => `/api/communication/chat/${conversationId}/messages/`,
+      providesTags: (result, error, conversationId) => [{ type: 'Messages', id: conversationId }],
+    }),
   }),
 });
 
@@ -132,4 +169,6 @@ export const {
   useDeleteConsultationMutation,
   useStartCallMutation,
   useCallActionMutation,
+  useGetOrCreateChatQuery,
+  useListChatMessagesQuery,
 } = consultationsApi;

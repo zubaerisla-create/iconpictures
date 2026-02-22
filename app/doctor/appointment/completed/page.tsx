@@ -5,8 +5,63 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useListConsultationsQuery } from "@/lib/store/slices/consultationsApiSlice";
 import { useAppSelector } from "@/lib/store/hooks";
-import { formatTime, getConsultationTypeDisplay, getStatusConfig, DEFAULT_AVATAR } from "@/lib/utils/appointmentHelpers";
-import { X, CheckCircle, AlertCircle } from "lucide-react";
+import { formatTime, getConsultationTypeDisplay, DEFAULT_AVATAR } from "@/lib/utils/appointmentHelpers";
+import { X, CheckCircle, AlertCircle, Calendar, Clock, Video, Phone, MessageSquare } from "lucide-react";
+
+// Helper to get status config based on actual API response
+const getStatusConfig = (status: string, statusDisplay: string) => {
+  switch(status) {
+    case 'COMPLETED':
+      return { 
+        text: statusDisplay || 'Completed', 
+        bgColor: 'bg-green-100', 
+        textColor: 'text-green-700',
+        icon: <CheckCircle size={14} className="text-green-700" />
+      };
+    case 'PENDING':
+      return { 
+        text: statusDisplay || 'Pending', 
+        bgColor: 'bg-yellow-100', 
+        textColor: 'text-yellow-700',
+        icon: <Calendar size={14} className="text-yellow-700" />
+      };
+    case 'CONFIRMED':
+      return { 
+        text: statusDisplay || 'Confirmed', 
+        bgColor: 'bg-blue-100', 
+        textColor: 'text-blue-700',
+        icon: <Clock size={14} className="text-blue-700" />
+      };
+    case 'CANCELLED':
+      return { 
+        text: statusDisplay || 'Cancelled', 
+        bgColor: 'bg-red-100', 
+        textColor: 'text-red-700',
+        icon: <X size={14} className="text-red-700" />
+      };
+    default:
+      return { 
+        text: status, 
+        bgColor: 'bg-gray-100', 
+        textColor: 'text-gray-700',
+        icon: null
+      };
+  }
+};
+
+// Helper to get consultation type icon
+const getTypeIcon = (type: string) => {
+  switch(type) {
+    case 'VIDEO':
+      return <Video size={16} className="text-blue-600" />;
+    case 'AUDIO':
+      return <Phone size={16} className="text-green-600" />;
+    case 'CHAT':
+      return <MessageSquare size={16} className="text-purple-600" />;
+    default:
+      return null;
+  }
+};
 
 export default function CompletedAppointments() {
   const { accessToken } = useAppSelector((state) => state.auth);
@@ -21,7 +76,7 @@ export default function CompletedAppointments() {
 
   // Fetch completed consultations from API
   const { 
-    data: consultationsData, 
+    data: appointments = [], 
     isLoading, 
     error: fetchError,
     refetch 
@@ -33,6 +88,9 @@ export default function CompletedAppointments() {
       setError("Failed to load completed appointments. Please try again.");
     }
   }, [fetchError]);
+
+  // Log the data to see what we're getting
+  console.log('Completed appointments data:', appointments);
 
   const handleSendPrescription = (appointment: any) => {
     setSelectedPatient(appointment);
@@ -78,9 +136,7 @@ export default function CompletedAppointments() {
     );
   }
 
-  const appointments = consultationsData?.results || [];
-
-  if (appointments.length === 0) {
+  if (!appointments || appointments.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
@@ -94,6 +150,7 @@ export default function CompletedAppointments() {
 
   return (
     <>
+      {/* Error Message */}
       {error && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg animate-slideDown">
           <div className="flex items-center gap-2">
@@ -104,63 +161,91 @@ export default function CompletedAppointments() {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {appointments.map((appt, index) => {
-          const statusConfig = getStatusConfig(appt.status);
+        {appointments.map((appointment, index) => {
+          const statusConfig = getStatusConfig(appointment.status, appointment.status_display);
+          const typeIcon = getTypeIcon(appointment.consultation_type);
           
           return (
             <div
-              key={appt.id}
+              key={appointment.id}
               className="bg-white border border-green-500/50 rounded-xl overflow-hidden shadow-sm 
                        hover:shadow-md transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1
-                       animate-fade-in-up"
+                       animate-fade-in-up relative group"
               style={{ animationDelay: `${index * 100}ms` }}
             >
+              {/* Completed Badge - Top Right */}
+              <div className="absolute top-3 right-3 z-10">
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.textColor}`}>
+                  {statusConfig.icon}
+                  <span>{statusConfig.text}</span>
+                </div>
+              </div>
+
               <div className="p-4 flex flex-col gap-4">
+                {/* Header with Avatar and Patient Info */}
                 <div className="flex items-start gap-3">
-                  <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0
-                                ring-2 ring-green-300 group-hover:ring-4 transition-all duration-300">
-                    <Image
-                      src={DEFAULT_AVATAR}
-                      alt={appt.patient_name}
-                      fill
-                      className="object-cover transform transition-transform duration-500 hover:scale-110"
-                      sizes="64px"
-                    />
-                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full 
-                                  border-2 border-white flex items-center justify-center">
-                      <CheckCircle size={12} className="text-white" />
+                  {/* Avatar with completed checkmark */}
+                  <div className="relative">
+                    <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0
+                                  ring-2 ring-green-300 group-hover:ring-4 transition-all duration-300">
+                      <Image
+                        src={DEFAULT_AVATAR}
+                        alt={appointment.patient_name}
+                        fill
+                        className="object-cover transform transition-transform duration-500 hover:scale-110"
+                        sizes="64px"
+                      />
+                    </div>
+                    {/* Completed checkmark badge */}
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full 
+                                  border-2 border-white flex items-center justify-center shadow-lg">
+                      <CheckCircle size={14} className="text-white" />
                     </div>
                   </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold text-base sm:text-lg text-gray-900 truncate
-                                   hover:text-blue-600 transition-colors duration-300">
-                        {appt.patient_name}
-                      </h3>
-
-                      <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full whitespace-nowrap
-                                     ${statusConfig.bgColor} ${statusConfig.textColor}`}>
-                        {statusConfig.text}
-                      </span>
-                    </div>
-
-                    <div className="mt-1 text-sm text-gray-600">
-                      {formatTime(appt.start_time)} • {appt.date}
+                  {/* Patient Name and Time */}
+                  <div className="flex-1 min-w-0 pt-1">
+                    <h3 className="font-semibold text-lg text-gray-900 truncate
+                                 hover:text-blue-600 transition-colors duration-300 mb-1">
+                      {appointment.patient_name}
+                    </h3>
+                    
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <Clock size={14} className="text-gray-400" />
+                      <span>{formatTime(appointment.start_time)}</span>
+                      <span className="text-gray-300">•</span>
+                      <Calendar size={14} className="text-gray-400" />
+                      <span>{appointment.date}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="text-sm text-gray-700">
-                  Meeting type :{" "}
-                  <span className="font-medium text-gray-800 hover:text-blue-600 transition-colors duration-300">
-                    {getConsultationTypeDisplay(appt.consultation_type)}
+                {/* Time Range */}
+                <div className="bg-gray-50 rounded-lg p-2 flex items-center justify-between text-xs">
+                  <span className="text-gray-500">Started: {formatTime(appointment.start_time)}</span>
+                  <span className="text-gray-300">→</span>
+                  <span className="text-gray-500">Ended: {formatTime(appointment.end_time)}</span>
+                </div>
+
+                {/* Consultation Type and Meeting Info */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {typeIcon}
+                    <span className="text-sm text-gray-700">
+                      {getConsultationTypeDisplay(appointment.consultation_type)}
+                    </span>
+                  </div>
+                  
+                  {/* Doctor Name (if needed) */}
+                  <span className="text-xs text-gray-400">
+                    Dr. {appointment.doctor_name}
                   </span>
                 </div>
 
+                {/* Action Buttons */}
                 <div className="flex items-center gap-3 mt-2">
                   <button 
-                    onClick={() => handleSendPrescription(appt)}
+                    onClick={() => handleSendPrescription(appointment)}
                     className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 
                              hover:from-blue-700 hover:to-blue-800
                              text-white font-medium py-2.5 rounded-lg text-sm 
@@ -171,8 +256,16 @@ export default function CompletedAppointments() {
                     <span className="absolute inset-0 bg-white/20 transform -skew-x-12 
                                    -translate-x-full group-hover/button:translate-x-full 
                                    transition-transform duration-700"></span>
-                    <span className="relative">Send Prescription</span>
+                    <span className="relative flex items-center justify-center gap-2">
+                      <CheckCircle size={16} />
+                      Send Prescription
+                    </span>
                   </button>
+                </div>
+
+                {/* Additional Info (Optional) */}
+                <div className="text-xs text-gray-400 text-right">
+                  ID: {appointment.id.slice(0, 8)}...
                 </div>
               </div>
             </div>
@@ -184,9 +277,13 @@ export default function CompletedAppointments() {
       {showPrescriptionModal && selectedPatient && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-fadeIn">
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scaleIn">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-50 to-purple-50 px-6 py-4 
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-gradient-to-r from-green-50 to-blue-50 px-6 py-4 
                           border-b flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-gray-900">Send Prescription</h2>
+              <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                <CheckCircle size={20} className="text-green-600" />
+                Send Prescription
+              </h2>
               <button
                 onClick={() => setShowPrescriptionModal(false)}
                 className="p-1 rounded-full hover:bg-gray-200 transition-all duration-300
@@ -196,6 +293,7 @@ export default function CompletedAppointments() {
               </button>
             </div>
 
+            {/* Patient Info */}
             <div className="px-6 py-4 bg-gray-50 border-b">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-lg overflow-hidden">
@@ -209,14 +307,24 @@ export default function CompletedAppointments() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900">{selectedPatient.patient_name}</h3>
-                  <p className="text-sm text-gray-600">{formatTime(selectedPatient.start_time)} • {selectedPatient.date}</p>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Clock size={14} />
+                    <span>{formatTime(selectedPatient.start_time)}</span>
+                    <span>•</span>
+                    <Calendar size={14} />
+                    <span>{selectedPatient.date}</span>
+                  </div>
                 </div>
               </div>
             </div>
 
+            {/* Prescription Form */}
             <div className="p-6 space-y-6">
+              {/* Medicines List */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Medicines</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Medicines
+                </label>
                 <div className="space-y-3">
                   {prescriptionData.medicines.map((medicine, index) => (
                     <div
@@ -234,6 +342,7 @@ export default function CompletedAppointments() {
                   ))}
                 </div>
 
+                {/* Add Medicine Input */}
                 <div className="flex gap-2 mt-3">
                   <input
                     type="text"
@@ -258,8 +367,11 @@ export default function CompletedAppointments() {
                 </div>
               </div>
 
+              {/* Additional Notes */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Additional Notes</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Additional Notes
+                </label>
                 <textarea
                   value={prescriptionData.notes}
                   onChange={(e) => setPrescriptionData({
@@ -275,6 +387,7 @@ export default function CompletedAppointments() {
               </div>
             </div>
 
+            {/* Modal Footer */}
             <div className="sticky bottom-0 bg-gray-50 px-6 py-4 border-t
                           flex items-center justify-end gap-3">
               <button
@@ -287,11 +400,13 @@ export default function CompletedAppointments() {
               </button>
               <button
                 onClick={handleSubmitPrescription}
-                className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 
-                         hover:from-blue-700 hover:to-blue-800
+                className="px-6 py-2.5 bg-gradient-to-r from-green-600 to-green-700 
+                         hover:from-green-700 hover:to-green-800
                          text-white font-medium rounded-lg transition-all duration-300 
-                         shadow-sm hover:shadow-xl hover:scale-105 active:scale-95"
+                         shadow-sm hover:shadow-xl hover:scale-105 active:scale-95
+                         flex items-center gap-2"
               >
+                <CheckCircle size={16} />
                 Send Prescription
               </button>
             </div>
