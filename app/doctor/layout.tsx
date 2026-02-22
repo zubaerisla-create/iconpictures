@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Home, Calendar, Users, FileText, CalendarCheck, Pill, Settings, LogOut } from 'lucide-react';
 import Image from 'next/image';
+import ProtectedRoute from '@/lib/interface/auth/ProtectedRoute';
+import { useAppDispatch } from '@/lib/store/hooks';
+import { logout } from '@/lib/store/slices/authSlice';
 
 const sidebarItems = [
   { name: 'Home', href: '/doctor', icon: Home },
@@ -22,6 +25,13 @@ export default function DoctorLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    router.push('/auth');
+  };
 
   return (
     <div className="flex h-screen bg-white text-black">
@@ -75,13 +85,13 @@ export default function DoctorLayout({
             );
           })}
           <div className="absolute bottom-0 w-full border-t border-gray-200">
-            <Link
-              href="/auth"
-              className="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-black transition-colors"
+            <button
+              onClick={handleLogout}
+              className="flex items-center w-full px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-black transition-colors"
             >
               <LogOut size={20} className="mr-4" />
               <span>Logout</span>
-            </Link>
+            </button>
           </div>
         </nav>
       </div>
@@ -111,7 +121,9 @@ export default function DoctorLayout({
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto bg-white text-black">
-          {children}
+         <ProtectedRoute>
+           {children}
+         </ProtectedRoute>
         </main>
       </div>
     </div>

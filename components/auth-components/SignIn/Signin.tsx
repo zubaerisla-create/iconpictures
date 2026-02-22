@@ -22,16 +22,9 @@ export default function LoginPage() {
 
     const verified = searchParams.get('verified');
 
-    const roleFromUrl = searchParams.get('role') as UserRole;
-    const validRoles: UserRole[] = ['doctor', 'pharmacy-partner', 'hospital-partner'];
-
-    // Derive directly from URL — no useEffect needed
-    const defaultRole = validRoles.includes(roleFromUrl) ? roleFromUrl : 'doctor';
-    const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole);
-
-    // Derive success message directly — no useEffect needed
-    const verifiedSuccessMessage = verified === 'true' ? 'Email verified successfully! Please login.' : null;
-
+    // These tabs are now just for UI - they don't affect login
+    const [selectedTab, setSelectedTab] = useState<UserRole>('doctor');
+    
     const [formData, setFormData] = useState<LoginFormData>({
         email: '',
         password: '',
@@ -42,7 +35,7 @@ export default function LoginPage() {
     const [apiError, setApiError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-    // Handle API errors — wrapped in startTransition to avoid synchronous setState warning
+    // Handle API errors
     useEffect(() => {
         if (loginError) {
             console.error('Login error details:', loginError);
@@ -94,41 +87,60 @@ export default function LoginPage() {
         try {
             const validatedData = loginSchema.parse(formData);
 
+            // Call login API - tabs don't affect this
             const response = await login({
                 email: validatedData.email,
                 password: validatedData.password,
             }).unwrap();
 
+            console.log('Login response:', response);
+
+            // Store tokens based on remember me
             if (validatedData.rememberMe) {
                 localStorage.setItem('accessToken', response.access);
                 localStorage.setItem('refreshToken', response.refresh);
+                // Set cookie for middleware
+                document.cookie = `accessToken=${response.access}; path=/; max-age=86400; SameSite=Lax`;
             } else {
                 sessionStorage.setItem('accessToken', response.access);
                 sessionStorage.setItem('refreshToken', response.refresh);
+                // Set session cookie
+                document.cookie = `accessToken=${response.access}; path=/; SameSite=Lax`;
             }
 
+            // Dispatch to Redux
             dispatch(setCredentials({
-                user: {
-                    id: response.user?.id || '',
-                    email: validatedData.email,
-                    role: response.user?.role || selectedRole,
-                    full_name: response.user?.full_name || '',
-                },
+                user: response.user,
                 accessToken: response.access,
                 refreshToken: response.refresh,
             }));
 
-            const userRole = response.user?.role?.toLowerCase() || selectedRole;
+            // Get user role from backend response
+            const userRole = response.user?.role?.toLowerCase() || '';
 
+            console.log('User role from backend:', userRole);
+
+            // Map backend role to frontend route
             const roleRoutes: Record<string, string> = {
                 'doctor': '/doctor',
                 'pharmacy': '/pharmacy-partner',
                 'hospital': '/hospital-partner',
                 'patient': '/patient',
+                'pharmacy-partner': '/pharmacy-partner', // Add this mapping
+                'hospital-partner': '/hospital-partner', // Add this mapping
+                
             };
 
-            const route = roleRoutes[userRole] || `/${selectedRole}`;
-            router.push(route);
+            // Check if user has a valid role
+            const route = roleRoutes[userRole];
+            
+            if (route) {
+                console.log('Redirecting to:', route);
+                router.push(route);
+            } else {
+                console.error('Unknown role:', userRole);
+                setApiError('Your account role is not recognized. Please contact support.');
+            }
 
         } catch (error: unknown) {
             if (error instanceof ZodError) {
@@ -140,28 +152,23 @@ export default function LoginPage() {
                 });
                 setErrors(formattedErrors);
             }
+            // API errors are handled by the useEffect
         }
     };
 
     const handleForgotPassword = () => {
-router.push('/auth/forgot-password/forgot-email');
+        router.push('/auth/forgot-password/forgot-email');
     };
 
-    const handleRoleChange = (role: UserRole) => {
-        setSelectedRole(role);
-        const params = new URLSearchParams(searchParams.toString());
-        params.set('role', role);
-        router.push(`?${params.toString()}`, { scroll: false });
+    // Tabs are now just visual - they don't affect login
+    const handleTabChange = (tab: UserRole) => {
+        setSelectedTab(tab);
+        // Just update the selected tab for UI, don't modify URL or affect login
     };
 
-    const roleButtons = [
-        { value: 'doctor' as UserRole, label: 'Doctor', icon: Stethoscope },
-        { value: 'pharmacy-partner' as UserRole, label: 'Pharmacy', icon: Pill },
-        { value: 'hospital-partner' as UserRole, label: 'Hospital', icon: Building2 },
-    ];
 
-    // Use derived message or local state message
-    const displaySuccessMessage = verifiedSuccessMessage || successMessage;
+    // Success message from email verification
+    const displaySuccessMessage = verified === 'true' ? 'Email verified successfully! Please login.' : successMessage;
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 py-8">
@@ -170,6 +177,9 @@ router.push('/auth/forgot-password/forgot-email');
                     {/* Header */}
                     <div className="text-center mb-8">
                         <h1 className="text-2xl font-bold text-gray-900">Login</h1>
+                        <p className="text-sm text-gray-500 mt-1">
+                            Your role will be automatically detected
+                        </p>
                     </div>
 
                     {/* Success Message */}
@@ -186,30 +196,7 @@ router.push('/auth/forgot-password/forgot-email');
                         </div>
                     )}
 
-                    {/* Role Selection Buttons */}
-                    <div className="flex gap-2 mb-6">
-                        {roleButtons.map((role) => {
-                            const Icon = role.icon;
-                            const isSelected = selectedRole === role.value;
-                            return (
-                                <button
-                                    key={role.value}
-                                    type="button"
-                                    onClick={() => handleRoleChange(role.value)}
-                                    className={`
-                                        flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-full cursor-pointer transition-all duration-200 text-xs font-medium
-                                        ${isSelected
-                                            ? 'bg-[#0078D4] text-white'
-                                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                        }
-                                    `}
-                                >
-                                    <Icon className="w-4 h-4" />
-                                    <span>{role.label}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
+                  
 
                     {/* Form */}
                     <form onSubmit={handleSubmit} className="space-y-5">
@@ -286,8 +273,13 @@ router.push('/auth/forgot-password/forgot-email');
                             className="w-full"
                             disabled={isLoginLoading}
                         >
-                            {isLoginLoading ? 'Logging in...' : `Login as ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1).replace('-partner', '')}`}
+                            {isLoginLoading ? 'Logging in...' : 'Login'}
                         </Button>
+
+                        {/* Note about automatic role detection */}
+                        <p className="text-xs text-center text-gray-400 mt-2">
+                            You'll be automatically redirected to your dashboard based on your account role
+                        </p>
                     </form>
 
                     {/* Sign Up Link */}
