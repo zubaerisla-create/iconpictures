@@ -8,6 +8,8 @@ interface User {
   full_name?: string;
   phone_number?: string | null;
   is_user_info_complete?: boolean;
+  is_profile_info_complete?: boolean;
+  is_verified?: boolean;
 }
 
 interface AuthState {

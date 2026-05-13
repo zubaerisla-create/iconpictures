@@ -126,9 +126,11 @@ export default function LoginPage() {
                 'pharmacy': '/pharmacy-partner',
                 'hospital': '/hospital-partner',
                 'patient': '/patient',
-                'pharmacy-partner': '/pharmacy-partner', // Add this mapping
-                'hospital-partner': '/hospital-partner', // Add this mapping
-                
+                'pharmacy-partner': '/pharmacy-partner',
+                'hospital-partner': '/hospital-partner',
+                'admin': '/admin-dashboard',
+                'super-admin': '/super-admin-dashboard',
+                'superadmin': '/super-admin-dashboard',
             };
 
             // Check if user has a valid role

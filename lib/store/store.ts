@@ -12,6 +12,7 @@ import { doctorApi } from './slices/doctorApiSlice';
 import { userApi } from './slices/userApiSlice';
 import { availabilityApi } from './slices/availabilityApiSlice';
 import { consultationsApi } from './slices/consultationsApiSlice';
+import { api as dashboardApi } from '../dashboard-store/apiSlice';
 
 const persistConfig = {
   key: 'root',
@@ -26,7 +27,8 @@ const rootReducer = combineReducers({
   [doctorApi.reducerPath]: doctorApi.reducer,
   [userApi.reducerPath]: userApi.reducer,
   [availabilityApi.reducerPath]: availabilityApi.reducer,
-  [consultationsApi.reducerPath]: consultationsApi.reducer, // Add this
+  [consultationsApi.reducerPath]: consultationsApi.reducer,
+  [dashboardApi.reducerPath]: dashboardApi.reducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
@@ -43,7 +45,8 @@ export const store = configureStore({
       doctorApi.middleware, 
       userApi.middleware,
       availabilityApi.middleware,
-      consultationsApi.middleware // Add this
+      consultationsApi.middleware,
+      dashboardApi.middleware
     ),
 });
 
